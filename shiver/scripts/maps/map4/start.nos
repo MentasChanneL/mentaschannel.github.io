@@ -3,7 +3,6 @@ setGlobals [
     'ZOMBIE_TYPES_OBJECTIVE'; [4; 5; 7; 2];
     'POINT_BONUS'; 1.05
 ]
-loadScript 'maps/common/util/remove_props'
 run 'maps/common/obj/objective_tick' '*' []
 
 setVars [
@@ -56,6 +55,11 @@ parallel '*' [*timer] {
     Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 223.5; 42; -363.5; 100; 0;
     Entity.remove *door
     setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['0'; '5'; '7'; '11'; '1']
+}
+
+parallel '*' [*timer] {
+    wait var(arg.0) * 20 * 0.9
+    run 'maps/common/util/spawn_props' '*' [['server.'; 'kvartirs.']]
 }
 
 @doorTimer

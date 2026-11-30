@@ -11,8 +11,8 @@ setVars [
 ]
 
 parallel '*' [*timer] {
-    Shiver.placeProp 'hotel_vhod.door5'
-    wait var(timer) * 0.6
+    wait var(arg.0) * 0.6 * 20
+
     setVars [
         'maxKnoks'; 25;
         'knoks'; 25;
@@ -45,7 +45,7 @@ parallel '*' [*timer] {
     wait 5 + $random * 15
     if *knoks { jump 'knok' }
     Shiver.addZombieSpawn 'hotel_vhod.bonus1' 0.5; 1; 225; 42; -358; 100; 0;
-    Entity.remove *door
+    # Entity.remove *door
     World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}'
     World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}'
     World.setBlocks 1; 'air' 221; 42; -364; 221; 44; -364;
@@ -54,12 +54,39 @@ parallel '*' [*timer] {
     World.sound 'shiver:box.place' 2; 0.55; 221; 42; -364;
     Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 222.5; 42; -362.5; 100; 0;
     Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 223.5; 42; -363.5; 100; 0;
+    Entity.remove *door
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['0'; '5'; '7'; '11'; '1']
 }
 
 @doorTimer
 setVars [
     'timer'; var(timer) - 1
 ]
-Shiver.setBossbarTitle 'Door open in %var(timer) seconds'
+Shiver.setBossbarTitle 'Door open in var(timer) seconds'
 wait 20
 if *timer { jump 'doorTimer' }
+
+setGlobals [
+    'ENABLE_MUTATION'; 1;
+    'ZOMBIE_TYPES_OBJECTIVE'; ['4'; '2'; '7'; '8']
+]
+World.sound 'shiver:ambience.door' 3; 1; 204; 45; -374;
+Shiver.getProp 'hotel_vhod.security_door' 'door'
+Shiver.getProp 'hotel_vhod.car_alarm' 'light'
+Entity.displayTeleportDuration *door 20;
+parallel '*' [10] {
+    Shiver.getProp 'hotel_vhod.car_alarm' 'light'
+    @for
+    Entity.itemDisplaySetItem *light 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX2RhdGEiOntQdWJsaWNCdWtraXRWYWx1ZXM6eyJqdXN0Y3JlYXRpdmVwbHVzOmlkIjoiaXRlbSIsImp1c3RjcmVhdGl2ZXBsdXNfc3RhdHM6Y3VzdG9tX3RhZ3MiOltJOzEsNl19fSwibWluZWNyYWZ0OmN1c3RvbV9tb2RlbF9kYXRhIjp7ZmxvYXRzOlsxMDEyMS4wZl19LCJtaW5lY3JhZnQ6Y3VzdG9tX25hbWUiOntib2xkOjBiLGl0YWxpYzowYixvYmZ1c2NhdGVkOjBiLHN0cmlrZXRocm91Z2g6MGIsdGV4dDoiKNCS0LrQu9GO0YfQtdC90L3Ri9C5KSDQodC40LPQvdCw0LvQuNC30LDRhtC40Y8sINC70LDQvNC/0L7Rh9C60LAsINC70LDQvNC/0LAsINGB0LLQtdGCLCDQvtGB0LLQtdGJ0LXQvdC40LUiLHVuZGVybGluZWQ6MGJ9fSxjb3VudDoxLGlkOiJtaW5lY3JhZnQ6bGVhdGhlcl9ob3JzZV9hcm1vciJ9'
+    wait 10
+    Entity.itemDisplaySetItem *light 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX2RhdGEiOntQdWJsaWNCdWtraXRWYWx1ZXM6eyJqdXN0Y3JlYXRpdmVwbHVzOmlkIjoiaXRlbSJ9fSwibWluZWNyYWZ0OmN1c3RvbV9tb2RlbF9kYXRhIjp7ZmxvYXRzOlsxMDExNC4wZl19LCJtaW5lY3JhZnQ6Y3VzdG9tX25hbWUiOntib2xkOjBiLGl0YWxpYzowYixvYmZ1c2NhdGVkOjBiLHN0cmlrZXRocm91Z2g6MGIsdGV4dDoi0KHQuNCz0L3QsNC70LjQt9Cw0YbQuNGPLCDQu9Cw0LzQv9C+0YfQutCwLCDQu9Cw0LzQv9CwLCDRgdCy0LXRgiwg0L7RgdCy0LXRidC10L3QuNC1Iix1bmRlcmxpbmVkOjBifX0sY291bnQ6MSxpZDoibWluZWNyYWZ0OmxlYXRoZXJfaG9yc2VfYXJtb3IifQ=='
+    wait 10
+    set 'arg.0' var(arg.0) - 1
+    if *arg.0 { jump 'for' }
+}
+wait 20
+World.setBlocks 1; 'air' 204; 42; -374; 203; 44; -374;
+Entity.setCoord *door 'yaw' -180;
+
+wait 200
+Shiver.addZombieSpawn 'hotel_vhod.bonus2' 0; 1; 201; 46; -373; -90; 0;

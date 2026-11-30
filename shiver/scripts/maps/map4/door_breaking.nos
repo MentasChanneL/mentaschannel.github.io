@@ -1,0 +1,79 @@
+# Shiver map script | REPIS
+# Событие зомби выламывают дверь
+# Аргументы:
+# 0 - название пропа
+# 1 - частица повреждения
+# 2 - частица разрушения
+# 3 - звук повреждения ['sound'; volume; pitch]
+# 4 - звук разрушения ['sound'; volume; pitch]
+# 5 - местоположение эффектов
+# 6 - местоположения зомби [[x; y; z; yaw; pitch]; [x; y; z; yaw; pitch]; ...]
+# 7 - список зомби
+# 8 - количество ударов
+# 9 - угол удара
+# 10 - местоположение нового спавна зомби ['name'; r; zr; x; y; z; yaw; pitch] / 0
+# 11 - угол1 [x; y; z]
+# 12 - угол2 [x; y; z]
+# 13 - новые типы мобов [...] / 0
+
+setVars [
+    'prop'; *arg.0;
+    'damageParticle'; *arg.1;
+    'breakParticle'; *arg.2;
+    'knoks'; *arg.8;
+    'maxKnoks'; *arg.8;
+    'angle'; *arg.9;
+    'zombiePositions'; *arg.6;
+    'zombies'; *arg.7
+]
+list.unpack 'arg.3' ['damageSound'; 'damageSoundVolume'; 'damageSoundPitch']
+list.unpack 'arg.4' ['breakSound'; 'breakSoundVolume'; 'breakSoundPitch']
+list.unpack 'arg.5' ['x'; 'y'; 'z']
+list.unpack 'arg.11' ['c1x'; 'c1y'; 'c1z']
+list.unpack 'arg.12' ['c2x'; 'c2y'; 'c2z']
+
+Shiver.getProp *prop 'door'
+@knok
+    set 'knoks' var(knoks) - 1
+    parallel '*' [*door; *angle] {
+        setVars [
+            'yaw'; $random < 0.5 ? ($random < 0.5 ? var(arg.1) * -1 : var(arg.1)) : 0;
+            'pitch'; $random < 0.5 ? ($random < 0.5 ? var(arg.1) * -1 : var(arg.1)) : 0;
+            'roll'; 0
+        ]
+        Entity.displayRotations *arg.0 *yaw; *pitch; *roll; 'add'
+        Entity.displayInterpolation *arg.0 0; 2;
+        wait 2
+        Entity.displayRotations *arg.0 var(yaw) * -1; var(pitch) * -1; var(roll) * -1; 'add'
+        Entity.displayInterpolation *arg.0 0; 2;
+    }
+    if $random < 0.5 {
+        World.particle *x; *y; *z; *damageParticle
+    }
+    if var(knoks) / var(maxKnoks) < 0.5 {
+        set 'angle' var(arg.9) * 1.5
+        World.sound *damageSound *damageSoundVolume; var(damageSoundPitch) + $random * 0.25; *x; *y; *z;
+        World.particle *x; *y; *z; *damageParticle
+    }
+    World.sound *damageSound *damageSoundVolume; var(damageSoundPitch) + $random * 0.25; *x; *y; *z;
+    wait 5 + $random * 15
+if *knoks { jump 'knok' }
+if len(arg.10) > 0 {
+    list.unpack 'arg.10' ['name'; 'r'; 'zr'; 'sx'; 'sy'; 'sz'; 'yaw'; 'pitch']
+    Shiver.addZombieSpawn *name *r; *zr; *sx; *sy; *sz; *yaw; *pitch
+}
+forEach 'i' 'loc' 'zombiePositions' {
+    list.get 'zombies' *i; 'zombie'
+    list.unpack 'loc' ['lx'; 'ly'; 'lz'; 'lyaw'; 'lpitch']
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); *zombie *lx; *ly; *lz; *lyaw; *lpitch;
+}
+World.particle *x; *y; *z; *breakParticle
+World.particle *x; *y; *z; *breakParticle
+World.setBlocks 1; 'air' *c1x; *c1y; *c1z; *c2x; *c2y; *c2z
+World.sound *damageSound *damageSoundVolume; var(damageSoundPitch) + $random * 0.25; *x; *y; *z;
+World.sound *damageSound *damageSoundVolume; var(damageSoundPitch) + $random * 0.25; *x; *y; *z;
+World.sound *breakSound *breakSoundVolume; *breakSoundPitch; *x; *y; *z;
+Entity.remove *door
+if len(arg.13) > 0 {
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' *arg.13
+}

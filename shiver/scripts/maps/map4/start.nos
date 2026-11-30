@@ -3,6 +3,7 @@ setGlobals [
     'ZOMBIE_TYPES_OBJECTIVE'; [4; 5; 7; 2];
     'POINT_BONUS'; 1
 ]
+loadScript 'maps/map4/door_breaking'
 run 'maps/common/obj/objective_tick' '*' []
 
 setVars [
@@ -11,50 +12,22 @@ setVars [
 
 parallel '*' [*timer] {
     wait var(arg.0) * 0.6 * 20
-
-    setVars [
-        'maxKnoks'; 25;
-        'knoks'; 25;
-        'angle'; 4
+    run 'maps/map4/door_breaking' '*' [
+        'hotel_vhod.door5';
+        '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+        '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+        ['shiver:box.place'; 2; 0.5];
+        ['shiver:box.break'; 2; 0.7];
+        [221.5; 43.5; -363.5];
+        [[222.5; 42; -362.5; 100; 0]; [223.5; 42; -363.5; 100; 0]];
+        ['8'; '8'];
+        25;
+        4;
+        ['hotel_vhod.bonus1'; 0.5; 1; 225; 42; -358; 100; 0];
+        [221; 42; -364];
+        [221; 44; -364];
+        ['0'; '5'; '7'; '11'; '1']
     ]
-    Shiver.getProp 'hotel_vhod.door5' 'door'
-    @knok
-    set 'knoks' var(knoks) - 1
-    parallel '*' [*door; *angle] {
-        setVars [
-            'yaw'; $random < 0.5 ? ($random < 0.5 ? var(arg.1) * -1 : var(arg.1)) : 0;
-            'pitch'; $random < 0.5 ? ($random < 0.5 ? var(arg.1) * -1 : var(arg.1)) : 0;
-            'roll'; 0
-        ]
-        Entity.displayRotations *arg.0 *yaw; *pitch; *roll; 'add'
-        Entity.displayInterpolation *arg.0 0; 2;
-        wait 2
-        Entity.displayRotations *arg.0 var(yaw) * -1; var(pitch) * -1; var(roll) * -1; 'add'
-        Entity.displayInterpolation *arg.0 0; 2;
-    }
-    if $random < 0.5 {
-        World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 10}'
-    }
-    if var(knoks) / var(maxKnoks) < 0.5 {
-        set 'angle' 7
-        World.sound 'shiver:box.place' 2; 0.5 + $random * 0.25; 221; 42; -364;
-        World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 10}'
-    }
-    World.sound 'shiver:box.place' 2; 0.5 + $random * 0.25; 221; 42; -364;
-    wait 5 + $random * 15
-    if *knoks { jump 'knok' }
-    Shiver.addZombieSpawn 'hotel_vhod.bonus1' 0.5; 1; 225; 42; -358; 100; 0;
-    # Entity.remove *door
-    World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}'
-    World.particle 221.5; 43.5; -363.5; '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}'
-    World.setBlocks 1; 'air' 221; 42; -364; 221; 44; -364;
-    World.sound 'shiver:box.break' 2; 0.7; 221; 42; -364;
-    World.sound 'shiver:box.place' 2; 0.55; 221; 42; -364;
-    World.sound 'shiver:box.place' 2; 0.55; 221; 42; -364;
-    Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 222.5; 42; -362.5; 100; 0;
-    Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 223.5; 42; -363.5; 100; 0;
-    Entity.remove *door
-    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['0'; '5'; '7'; '11'; '1']
 }
 
 parallel '*' [*timer] {

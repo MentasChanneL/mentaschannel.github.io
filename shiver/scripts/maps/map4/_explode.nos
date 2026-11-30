@@ -17,14 +17,14 @@ list.unpack 'pos' ['ex'; 'ey'; 'ez']
 set 'distance' sqrt(pow(var(ex) - var(x), 2) + pow(var(ey) - var(y), 2) + pow(var(ez) - var(z), 2)) - var(radius)
 if *distance { jump 'return' }
 
-World.setBlocks 1; 'air' 183; 43; -374; 184; 44; -373;
-Shiver.getProp 'kvartirs.bricks_wall' 'uuid'
-Entity.remove *uuid
-World.sound 'shiver:weapon.melee.armature' 1; 1; 184; 44; -372.5;
 setGlobals [
     'POINT_BONUS'; 1.07;
     'APARTAMENTS_WALL_DESTROYED'; 1
 ]
+World.setBlocks 1; 'air' 183; 43; -374; 184; 44; -373;
+Shiver.getProp 'kvartirs.bricks_wall' 'uuid'
+Entity.remove *uuid
+World.sound 'shiver:weapon.melee.armature' 1; 1; 184; 44; -372.5;
 World.particle 184; 44; -372.5; '{"type": "block", "count": 100, "material": "andesite", "spread": {"first": 1, "second": 1}}'
 World.particle 184; 44; -372.5; '{"type": "block", "count": 100, "material": "andesite", "spread": {"first": 1, "second": 1}}'
 

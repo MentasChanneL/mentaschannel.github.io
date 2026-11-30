@@ -1,0 +1,24 @@
+# Shiver script | REPIS
+# Спавн подсказки на карте
+# Аргументы:
+# 0 - минимеседж
+# 1 - позиция [x; y; z]
+# 2 - удалить прошлые
+
+list.unpack 'arg.1' ['x'; 'y'; 'z']
+
+Entity.spawn 'uuid' *x; *y; *z; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntpZDoibWluZWNyYWZ0OnRleHRfZGlzcGxheSJ9fSxjb3VudDoxLGlkOiJtaW5lY3JhZnQ6cGlnX3NwYXduX2VnZyJ9'
+Entity.textDisplaySetText *uuid *arg.0
+Entity.textDisplaySettings *uuid 'center' '#000000' 0; 'false'
+
+setGlobal 'MAP_HINT' *uuid
+
+copyToLocal 'MAP_HINTS' 'hints'
+if *arg.2 {
+    forEach '*' 'hint' 'hints' {
+        Entity.remove *hint
+    }
+    list 'hints'
+}
+list.add 'hints' *uuid
+setGlobal 'MAP_HINTS' *hints

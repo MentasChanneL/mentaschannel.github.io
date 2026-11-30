@@ -40,6 +40,7 @@ setVars [
     'timer'; var(timer) - 1
 ]
 Shiver.setBossbarTitle 'Door open in var(timer) seconds'
+Shiver.setProgressBar var(timer) / 120; *timer;
 wait 20
 if *timer { jump 'doorTimer' }
 
@@ -65,7 +66,70 @@ parallel '*' [10] {
 wait 20
 World.setBlocks 1; 'air' 204; 42; -374; 203; 44; -374;
 Entity.setCoord *door 'yaw' -180;
+World.setBlocks 0; 'minecraft:magenta_concrete' 184; 43; -374; 183; 44; -374;
 loadScript 'maps/global(MAP)/_explode'
+
+Shiver.spawnTrigger 'kvartirs.hint' 'global(TEAM_SURVIVORS)' 0; 177; 42; -369; 186; 47; -362; [] {
+    message 'New task:<br>buy tnt'
+    wait 15 * 60
+    Shiver.addZombieSpawn 'kvartirs.bonus2' 0; 1; 192.5; 47; -355.5; 0; 0;
+    if global(APARTAMENTS_WALL_DESTROYED) { jump 'return' }
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['1'; '2'; '5'; '7']
+    @return pass
+}
+
+Shiver.spawnTrigger 'kvartirs.openSpawn1' 'global(TEAM_SURVIVORS)' 0; 164; 47; -374; 157; 49; -377; [] {
+    Shiver.addZombieSpawn 'kvartirs.bonus3' 0.5; 1; 175; 47; -366; 0; 0;
+    World.setBlocks 0; 'barrier' 157; 54; -343; 159; 52; -343;
+    World.setBlocks 0; 'minecraft:light_gray_stained_glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]' 160; 59; -341; 160; 57; -340;
+    run 'maps/common/util/spawn_props' '*' [['trubi.']]
+}
+
+Shiver.spawnTrigger 'kvartirs.Ykiller' 'global(TEAM_SURVIVORS)' 2; 156; 50; -328; 139; 36; -370; [] {
+    forEach '*' 'target' 'targets' {
+        Entity.damage *target 200; ''
+    }
+}
+
+Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 159; 57; -344; 156; 60; -340; [] {
+    message 'New task:<br> call lift'
+    run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
+    World.privateSound 'shiver:ambience.button15' 1; 0.5;
+    Shiver.addClickableBlocks 'call_lift' 'global(TEAM_SURVIVORS)' 1; 160.5; 58.5; -337.5; 160.5; 58.5; -337.5; [] {
+        World.sound 'minecraft:block.wooden_button.click_on' 1; 2; 160; 58; -338;
+        Shiver.getProp 'trubi.elevatordoor_main_left' 'leftDoor'
+        Shiver.getProp 'trubi.elevatordoor_main_right' 'rightDoor'
+        Entity.displayTeleportDuration *rightDoor 20;
+        Entity.displayTeleportDuration *leftDoor 20;
+        Entity.remove 'global(MAP_HINT)'
+        run 'maps/common/obj/reset_mutation' '*' [20]
+        setGlobals [
+            'ENABLE_MUTATION'; 0
+        ]
+        setVars [
+            'timer'; 60;
+            'maxTimer'; 60
+        ]
+        Shiver.setBossbarTitle 'Lift is comming...'
+        @lift
+        set 'timer' var(timer) - 1
+        Shiver.setProgressBar 1 - (var(timer) / var(maxTimer)); 0;
+        wait 20
+        if *timer { jump 'lift' }
+        World.setBlocks 0; 'air' 160; 57; -341; 160; 59; -340;
+        World.sound 'shiver:ambience.heavy_metal_move1' 1; 1; 160; 57; -340;
+        Entity.offsetCoord *leftDoor 'z' 0.499;
+        Entity.offsetCoord *rightDoor 'z' -0.499;
+        Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 2; 161; 56; -342; 164; 60; -339; [] {
+            if len(tagets) < global(SURVIVORS_COUNT) { jump 'return' }
+            message 'life go'
+            Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 0; 161; 56; -342; 164; 60; -339; [] { pass }
+            @return pass
+        }
+    }
+    wait 60
+
+}
 
 wait 200
 Shiver.addZombieSpawn 'hotel_vhod.bonus2' 0; 1; 201; 46; -373; -90; 0;

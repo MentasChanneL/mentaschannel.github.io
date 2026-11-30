@@ -1,5 +1,5 @@
 # Shiver map script | REPIS
-# Загрузочный скрипт карты Маяк
+# Загрузочный скрипт карты Пригород
 
 # Запуск, настройка
 runInLine 'maps/common/_load' [1]

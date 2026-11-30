@@ -1,0 +1,3 @@
+loadScript 'entity/hint/spawn'
+
+setGlobal 'MAP_HINTS' []

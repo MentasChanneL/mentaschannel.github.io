@@ -19,7 +19,8 @@ if *distance { jump 'return' }
 
 setGlobals [
     'POINT_BONUS'; 1.07;
-    'APARTAMENTS_WALL_DESTROYED'; 1
+    'APARTAMENTS_WALL_DESTROYED'; 1;
+    'ZOMBIE_TYPES_OBJECTIVE'; ['2'; '7'; '0'; '5']
 ]
 World.setBlocks 1; 'air' 183; 43; -374; 184; 44; -373;
 Shiver.getProp 'kvartirs.bricks_wall' 'uuid'
@@ -27,5 +28,7 @@ Entity.remove *uuid
 World.sound 'shiver:weapon.melee.armature' 1; 1; 184; 44; -372.5;
 World.particle 184; 44; -372.5; '{"type": "block", "count": 100, "material": "andesite", "spread": {"first": 1, "second": 1}}'
 World.particle 184; 44; -372.5; '{"type": "block", "count": 100, "material": "andesite", "spread": {"first": 1, "second": 1}}'
+Shiver.addZombieSpawn 'kvartirs.bonus1' 0.5; 1; 191; 47; -381; 0; 0;
+run 'maps/common/obj/reset_mutation' '*' [50]
 
 @return pass

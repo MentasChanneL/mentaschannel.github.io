@@ -1,8 +1,8 @@
 # Shiver map script | REPIS
-# Загрузочный скрипт карты Маяк
+# Загрузочный скрипт карты Покинутый отель
 
 # Запуск, настройка
-runInLine 'maps/common/_load' [2]
+runInLine 'maps/common/_load' [2; ['hint']]
 setGlobal 'MAP_TITLE' '<white>⯪ <tr:shiver.map.global(MAP)>'
 setGlobal 'LOOT_CHANCE' 0.7
 setGlobal 'PREPARE_TIME' 90

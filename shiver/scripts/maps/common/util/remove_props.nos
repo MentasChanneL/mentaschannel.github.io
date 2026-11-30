@@ -1,0 +1,15 @@
+# Shiver map script | REPIS
+# Удаление пропов
+# Аргументы:
+# 0 - Список пропов для удаления
+
+if len(arg.0) <= 0 { jump 'return' }
+
+@for
+    list.get 'arg.0' 0; 'prop'
+    list.remove 'arg.0' 0;
+    Shiver.getProp *prop 'uuid'
+    Entity.remove *uuid
+if len(arg.0) > 0 { jump 'for' }
+
+@return pass

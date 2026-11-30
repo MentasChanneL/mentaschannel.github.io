@@ -31,7 +31,7 @@ parallel '*' [] {
 
 parallel '*' [] {
     Entity.spawnItemDisplay 'helicopter' 219; 88.5; -32.5; 180; -10; 'global(EMPTY_ITEMSTACK)'
-    Entity.displaySetScale 'var(helicopter)' 8; 8; 8;
+    Entity.displaySetScale 'var(helicopter)' 8; 8; 8; 'set'
     Entity.displayRotations 'var(helicopter)' 90; 0; 0; 'set'
     Entity.displayTeleportDuration 'var(helicopter)' 15
     Entity.itemDisplaySetItem 'var(helicopter)' 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMDcxLjBmXX19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2hvcnNlX2FybW9yIn0='

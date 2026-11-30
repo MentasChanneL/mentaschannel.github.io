@@ -1,7 +1,7 @@
 setGlobals [
     'ENABLE_MUTATION'; 0;
     'ZOMBIE_TYPES_OBJECTIVE'; [4; 5; 7; 2];
-    'POINT_BONUS'; 1.05
+    'POINT_BONUS'; 1
 ]
 run 'maps/common/obj/objective_tick' '*' []
 
@@ -72,7 +72,8 @@ if *timer { jump 'doorTimer' }
 
 setGlobals [
     'ENABLE_MUTATION'; 1;
-    'ZOMBIE_TYPES_OBJECTIVE'; ['4'; '2'; '7'; '8']
+    'ZOMBIE_TYPES_OBJECTIVE'; ['4'; '2'; '7'; '8'];
+    'POINT_BONUS'; 1.07
 ]
 World.sound 'shiver:ambience.door' 3; 1; 204; 45; -374;
 Shiver.getProp 'hotel_vhod.security_door' 'door'
@@ -91,6 +92,7 @@ parallel '*' [10] {
 wait 20
 World.setBlocks 1; 'air' 204; 42; -374; 203; 44; -374;
 Entity.setCoord *door 'yaw' -180;
+loadScript 'maps/global(MAP)/_explode'
 
 wait 200
 Shiver.addZombieSpawn 'hotel_vhod.bonus2' 0; 1; 201; 46; -373; -90; 0;

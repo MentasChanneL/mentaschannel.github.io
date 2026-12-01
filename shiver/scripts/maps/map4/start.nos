@@ -6,6 +6,12 @@ setGlobals [
 loadScript 'maps/map4/door_breaking'
 run 'maps/common/obj/objective_tick' '*' []
 
+run 'entity/hint/spawn' '*' [
+    'Door opens soon...<br><#FFE88C>⏷';
+    [205.5; 46; -373.5];
+    1
+]
+
 setVars [
     'timer'; 120
 ]

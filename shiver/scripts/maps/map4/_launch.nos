@@ -5,11 +5,11 @@
 runInLine 'maps/common/_load' [2; ['hint']]
 setGlobal 'MAP_TITLE' '<white>⯪ <tr:shiver.map.global(MAP)>'
 setGlobal 'LOOT_CHANCE' 0.7
-setGlobal 'PREPARE_TIME' 90
+setGlobal 'PREPARE_TIME' 100
 setGlobal 'TICK_HANDLER' 'maps/map4/start'
 World.time 10000
 runInLine 'maps/common/launch' [['street.'; 'water.fire'; 'pool.'; 'final.lamp'; 'hotel_vhod.']]
-Shiver.music 'shiver:music.theme3' 1; 1;
+Shiver.music 'shiver:music.theme1' 1; 0.75;
 loadScript 'maps/common/util/spawn_props'
 loadScript 'maps/map4/start'
 setGlobal 'MAX_MUTATION_OBJECTIVE' 300
@@ -36,9 +36,11 @@ parallel '*' [] {
     Entity.displayRotations *helicopter 90; 0; 0; 'set'
     Entity.displaySetOffset *helicopter 0; 80; -150; 'set'
     Entity.displayInterpolation *helicopter 110; 100;
-    wait 80
-    World.sound 'shiver:ambience.map1heli' 16; 1.1; 209.5; 89.5; -389.5;
-    wait 20
+    parallel '*' [] {
+        wait 55
+        World.sound 'shiver:ambience.map1heli' 16; 1.1; 209.5; 89.5; -389.5;
+    }
+    wait 100
     Entity.displaySetOffset *helicopter 0; 80; 150; 'set'
     wait 120
     Entity.remove *helicopter
@@ -56,8 +58,8 @@ run 'maps/common/initialize_players' '*' [1; 0; 1]
 ###
 
 wait 20
-Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Вертолёт пролетел в сторонну запечатанного тонеля...'
+Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Чёрт! Вертолёт не заметил нас из-за тумана!'
 wait var(wait) + 40
-Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Значит это правда, город выживших существует...'
+Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'На крыше отеля есть радиовышка, залезем и свяжемся с военными.'
 wait var(wait) + 40
-Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Но похоже, нам не открыть эти железные двери.'
+Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Худшее уже позади...'

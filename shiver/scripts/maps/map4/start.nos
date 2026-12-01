@@ -97,7 +97,15 @@ Shiver.spawnTrigger 'kvartirs.Ykiller' 'global(TEAM_SURVIVORS)' 2; 156; 50; -328
     }
 }
 
-Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 159; 57; -344; 156; 60; -340; [] {
+Shiver.spawnTrigger 'kvartirs.surprize' 'global(TEAM_SURVIVORS)' 0; 160; 55; -328; 155; 52; -334; [] {
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '4' 161.5; 52.5; -329.5; 100; 0;
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 162.5; 53.5; -330.5; 100; 0;
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '14' 157.5; 52.5; -335.5; 0; 0;
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '14' 157.5; 52.5; -339.5; 0; 0;
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '12' 158.5; 52.5; -338.5; 0; 0;
+}
+
+Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57; -343; 156; 60; -340; [] {
     message 'New task:<br> call lift'
     run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
@@ -134,7 +142,24 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 159; 57
         }
     }
     wait 60
-    message '1'
+    run 'maps/map4/door_breaking' '*' [
+        'kvartirs.door41';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+        ['shiver:box.place'; 0.8; 0.5];
+        ['shiver:box.break'; 2; 0.7];
+        [158.5; 53.5; -343.5];
+        [[158.5; 52; -342.5; 180; 0]];
+        ['8'];
+        30;
+        4;
+        ['kvartirs.bonus3'; 0; 1; 158.5; 52; -342.5; 180; 0];
+        [158; 52; -343];
+        [158; 54; -344];
+        ['0'; '5'; '7'; '11'; '1']
+    ]
+    wait 400
+    Shiver.addZombieSpawn 'kvartirs.bonus3' 0; 2; 158.5; 65; -346.5; 0; 0;
 }
 
 wait 200

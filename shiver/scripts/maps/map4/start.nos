@@ -107,14 +107,18 @@ Shiver.spawnTrigger 'kvartirs.surprize' 'global(TEAM_SURVIVORS)' 0; 160; 55; -32
 
 Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57; -343; 156; 60; -340; [] {
     message 'New task:<br> call lift'
-    run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
+    run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
     Shiver.addClickableBlocks 'call_lift' 'global(TEAM_SURVIVORS)' 1; 160.5; 58.5; -337.5; 160.5; 58.5; -337.5; [] {
         World.sound 'minecraft:block.wooden_button.click_on' 1; 2; 160; 58; -338;
         Shiver.getProp 'trubi.elevatordoor_main_left' 'leftDoor'
         Shiver.getProp 'trubi.elevatordoor_main_right' 'rightDoor'
-        Entity.displayTeleportDuration *rightDoor 20;
-        Entity.displayTeleportDuration *leftDoor 20;
+        Shiver.getProp 'trubi.elevatorcabine_doorR' 'cabineRightDoor'
+        Shiver.getProp 'trubi.elevatorcabine_doorL' 'cabineLeftDoor'
+        Entity.displayTeleportDuration *rightDoor 15;
+        Entity.displayTeleportDuration *leftDoor 15;
+        Entity.displayTeleportDuration *cabineRightDoor 20;
+        Entity.displayTeleportDuration *cabineLeftDoor 20;
         Entity.remove 'global(MAP_HINT)'
         run 'maps/common/obj/reset_mutation' '*' [20]
         setGlobals [
@@ -132,14 +136,44 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
         if *timer { jump 'lift' }
         World.setBlocks 0; 'air' 160; 57; -341; 160; 59; -340;
         World.sound 'shiver:ambience.heavy_metal_move1' 1; 1; 160; 57; -340;
-        Entity.offsetCoord *leftDoor 'z' 0.499;
-        Entity.offsetCoord *rightDoor 'z' -0.499;
+        Entity.offsetCoord *leftDoor 'z' 0.9;
+        Entity.offsetCoord *rightDoor 'z' -0.9;
+        Entity.offsetCoord *cabineLeftDoor 'z' 0.9;
+        Entity.offsetCoord *cabineRightDoor 'z' -0.9;
         Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 2; 161; 56; -342; 164; 60; -339; [] {
-            if len(tagets) < global(SURVIVORS_COUNT) { jump 'return' }
+            if len(tagets) < global(SURVIVORS_COUNT) { jump 'display' }
             message 'life go'
             Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 0; 161; 56; -342; 164; 60; -339; [] { pass }
+            Shiver.setBossbarTitle ''
+            Entity.offsetCoord 'global(LIFT_LEFT_DOOR)' 'z' -0.9;
+            Entity.offsetCoord 'global(LIFT_RIGHT_DOOR)' 'z' 0.9;
+            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'z' -0.9;
+            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'z' 0.9;
+            World.setBlocks 0; 'barrier' 160; 59; -339; 160; 57; -340;
+            World.sound 'shiver:ambience.heavy_metal_move1' 1; 1; 160; 57; -340;
+            setGlobal 'PAUSE_OBJECTIVE' 1
+            wait 60
+            Shiver.removeZombies 0;
+            jump 'return'
+            @display
+            Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'
             @return pass
         }
+        message 'New task:<br> lift is here'
+        World.privateSound 'shiver:ambience.button15' 1; 0.5;
+        Entity.spawn 'liftFloor' 163; 54; -340; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntBdHRhY2hGYWNlOjBiLEludnVsbmVyYWJsZToxYixOb0FJOjFiLE5vR3Jhdml0eToxYixTaWxlbnQ6MWIsaWQ6Im1pbmVjcmFmdDpzaHVsa2VyIn19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpwaWdfc3Bhd25fZWdnIn0='
+        Entity.attribute *liftFloor 'generic_scale' 3;
+        Entity.spawnItemDisplay 'liftRoot' 163; 54; -340; 0; 0; 'global(EMPTY_ITEMSTACK)'
+        Entity.displayTeleportDuration *liftRoot 3;
+        Entity.rideOn *liftFloor *liftRoot
+        setGlobals [
+            'LIFT_FLOOR'; *liftFloor;
+            'LIFT_ROOT'; *liftRoot;
+            'LIFT_RIGHT_DOOR'; *rightDoor;
+            'LIFT_LEFT_DOOR'; *leftDoor;
+            'LIFT_CABINE_RIGHT_DOOR'; *cabineRightDoor;
+            'LIFT_CABINE_LEFT_DOOR'; *cabineLeftDoor
+        ]
     }
     wait 60
     run 'maps/map4/door_breaking' '*' [

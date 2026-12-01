@@ -9,20 +9,22 @@
 setGlobal 'POINT_BONUS' 0
 Shiver.getAllPlayers 'players'
 forEach '*' 'pl' 'players' {
-    Entity.effect 'var(pl)' 'darkness' 200; 0; 0; 0; 1;
-    Shiver.stopMusic 'var(pl)'
+    Entity.effect *pl 'darkness' 200; 0; 0; 0; 1;
+    Shiver.stopMusic *pl
     Shiver.title 30; 30; 30; '<color:#000000><font:shiver:hud>0' ''
 }
 World.privateSound 'shiver:ambience.lose' 1; 1;
 wait 28
 runInLine 'maps/common/run_cameras' [*arg.0]
 
+if len(arg.0) <= 0 { wait 30 }
+
 Shiver.getAllPlayers 'players'
 forEach '*' 'pl' 'players' {
-    Entity.tp 'var(pl)' var(arg.1); var(arg.2); var(arg.3); 0; 90;
-    Entity.effect 'var(pl)' 'blindness' -1; 0; 0; 0; 1;
-    Player.gamemode 'var(pl)' 'spectator'
-    Player.disableMove 'var(pl)' 999999
+    Entity.tp *pl var(arg.1); var(arg.2); var(arg.3); 0; 90;
+    Entity.effect *pl 'blindness' -1; 0; 0; 0; 1;
+    Player.gamemode *pl 'spectator'
+    Player.disableMove *pl 999999
 }
 Shiver.clearMap
 wait 5

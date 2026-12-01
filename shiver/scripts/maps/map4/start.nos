@@ -134,7 +134,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 159; 57
         }
     }
     wait 60
-
+    message '1'
 }
 
 wait 200

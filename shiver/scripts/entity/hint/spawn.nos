@@ -10,6 +10,8 @@ list.unpack 'arg.1' ['x'; 'y'; 'z']
 Entity.spawn 'uuid' *x; *y; *z; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntpZDoibWluZWNyYWZ0OnRleHRfZGlzcGxheSJ9fSxjb3VudDoxLGlkOiJtaW5lY3JhZnQ6cGlnX3NwYXduX2VnZyJ9'
 Entity.textDisplaySetText *uuid *arg.0
 Entity.textDisplaySettings *uuid 'center' '#000000' 0; 'false'
+Entity.displayBillboard *uuid 'vertical'
+Entity.displayLight *uuid 15; 15;
 
 setGlobal 'MAP_HINT' *uuid
 

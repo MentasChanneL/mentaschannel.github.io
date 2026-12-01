@@ -107,6 +107,7 @@ Shiver.spawnTrigger 'kvartirs.surprize' 'global(TEAM_SURVIVORS)' 0; 160; 55; -32
 
 Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57; -343; 156; 60; -340; [] {
     loadScript 'maps/common/util/shake_display'
+    loadScript 'maps/map4/stage2'
     message 'New task:<br> call lift'
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
     run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]

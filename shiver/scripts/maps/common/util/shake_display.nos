@@ -1,0 +1,72 @@
+# Shiver script | REPIS
+# Тряска визуализатора
+# Аргументы:
+# 0 - UUID визуализатора
+# 1 - радиус
+# 2 - количество повторений
+# 3 - множитель амплитуды
+
+setVars [
+    'uuid'; *arg.0;
+    'amplitude'; *arg.1;
+    'amount'; *arg.2;
+    'multy'; *arg.3
+]
+
+# Сохраняем исходное смещение
+Entity.displayGetOffset *uuid 'baseX' 'baseY' 'baseZ'
+
+@repeat
+if var(amount) <= 0 { jump 'finish' }
+
+# Направления смещения
+setVars [
+    'offsets'; [
+        [1; 0; 0];
+        [-1; 0; 0];
+        [0; 1; 0];
+        [0; -1; 0];
+        [0; 0; 1];
+        [0; 0; -1];
+        [1; 1; 0];
+        [-1; 1; 0];
+        [0; 1; 1];
+        [0; 1; -1];
+        [1; -1; 0];
+        [-1; -1; 0];
+        [0; -1; 1];
+        [0; -1; -1]
+    ]
+]
+
+@randomOffset
+set 'offsetCount' len(offsets)
+set 'offsetIndex' floor($random * var(offsetCount))
+
+# Берём случайное направление
+list.get 'offsets' *offsetIndex; 'offset'
+
+# Перемещаем последний элемент на место выбранного
+set 'lastIndex' var(offsetCount) - 1
+list.get 'offsets' *lastIndex; 'lastOffset'
+list.set 'offsets' *offsetIndex; *lastOffset
+list.remove 'offsets' *lastIndex
+
+# Применяем смещение
+list.unpack 'offset' ['ox'; 'oy'; 'oz']
+
+Entity.displaySetOffset *uuid var(baseX) + var(ox) * var(amplitude); var(baseY) + var(oy) * var(amplitude); var(baseZ) + var(oz) * var(amplitude); 'set'
+
+# Уменьшаем амплитуду
+set 'amplitude' var(amplitude) * var(multy)
+
+wait 1
+if len(offsets) > 0 { jump 'randomOffset' }
+
+# Следующее повторение
+set 'amount' var(amount) - 1
+jump 'repeat'
+
+@finish
+# Возвращаем исходное положение
+Entity.displaySetOffset *uuid *baseX; *baseY; *baseZ; 'set'

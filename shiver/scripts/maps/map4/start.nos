@@ -106,6 +106,7 @@ Shiver.spawnTrigger 'kvartirs.surprize' 'global(TEAM_SURVIVORS)' 0; 160; 55; -32
 }
 
 Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57; -343; 156; 60; -340; [] {
+    loadScript 'maps/common/util/shake_display'
     message 'New task:<br> call lift'
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
     run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
@@ -179,6 +180,24 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             Entity.offsetCoord 'global(LIFT_CABINE)' 'y' 0.05;
             wait 1
             if *up { jump 'up' }
+            run 'maps/common/util/spawn_props' '*' [
+                'global(LIFT_CABINE)';
+                0.5;
+                1;
+                0.9
+            ]
+            run 'maps/common/util/spawn_props' '*' [
+                'global(LIFT_CABINE_LEFT_DOOR)';
+                0.5;
+                1;
+                0.9
+            ]
+            run 'maps/common/util/spawn_props' '*' [
+                'global(LIFT_CABINE_RIGHT_DOOR)';
+                0.5;
+                1;
+                0.9
+            ]
             jump 'return'
             @display
             Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'

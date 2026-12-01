@@ -181,19 +181,19 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             Entity.offsetCoord 'global(LIFT_CABINE)' 'y' 0.05;
             wait 1
             if *up { jump 'up' }
-            run 'maps/common/util/spawn_props' '*' [
+            run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE)';
                 0.5;
                 1;
                 0.9
             ]
-            run 'maps/common/util/spawn_props' '*' [
+            run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE_LEFT_DOOR)';
                 0.5;
                 1;
                 0.9
             ]
-            run 'maps/common/util/spawn_props' '*' [
+            run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE_RIGHT_DOOR)';
                 0.5;
                 1;

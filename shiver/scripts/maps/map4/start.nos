@@ -110,15 +110,17 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
     run 'entity/hint/spawn' '*' ['Call lift<br><#FFE88C>⏷'; [159.5; 58.5; -337.5]; 1]
     Shiver.addClickableBlocks 'call_lift' 'global(TEAM_SURVIVORS)' 1; 160.5; 58.5; -337.5; 160.5; 58.5; -337.5; [] {
+        Shiver.removeClickableBlocks 'call_lift'
         World.sound 'minecraft:block.wooden_button.click_on' 1; 2; 160; 58; -338;
+        Shiver.getProp 'trubi.elevator1' 'cabine'
         Shiver.getProp 'trubi.elevatordoor_main_left' 'leftDoor'
         Shiver.getProp 'trubi.elevatordoor_main_right' 'rightDoor'
         Shiver.getProp 'trubi.elevatorcabine_doorR' 'cabineRightDoor'
         Shiver.getProp 'trubi.elevatorcabine_doorL' 'cabineLeftDoor'
-        Entity.displayTeleportDuration *rightDoor 15;
-        Entity.displayTeleportDuration *leftDoor 15;
-        Entity.displayTeleportDuration *cabineRightDoor 20;
-        Entity.displayTeleportDuration *cabineLeftDoor 20;
+        Entity.displayTeleportDuration *rightDoor 20;
+        Entity.displayTeleportDuration *leftDoor 20;
+        Entity.displayTeleportDuration *cabineRightDoor 30;
+        Entity.displayTeleportDuration *cabineLeftDoor 30;
         Entity.remove 'global(MAP_HINT)'
         run 'maps/common/obj/reset_mutation' '*' [20]
         setGlobals [
@@ -140,20 +142,43 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
         Entity.offsetCoord *rightDoor 'z' -0.9;
         Entity.offsetCoord *cabineLeftDoor 'z' 0.9;
         Entity.offsetCoord *cabineRightDoor 'z' -0.9;
-        Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 2; 161; 56; -342; 164; 60; -339; [] {
-            if len(tagets) < global(SURVIVORS_COUNT) { jump 'display' }
+        Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 2; 161; 56; -342; 165; 61; -339; [] {
+            if len(targets) < global(SURVIVORS_COUNT) { jump 'display' }
+
+            Shiver.getProp 'trubi.elevator1' 'c'
+            Entity.remove *c
+            Shiver.placeProp 'trubi.elevator1'
+            Shiver.getProp 'trubi.elevator1' 'c'
+            setGlobal 'LIFT_CABINE' *c
+
             message 'life go'
             Shiver.spawnTrigger 'trubi.liftCondition' 'global(TEAM_SURVIVORS)' 0; 161; 56; -342; 164; 60; -339; [] { pass }
             Shiver.setBossbarTitle ''
             Entity.offsetCoord 'global(LIFT_LEFT_DOOR)' 'z' -0.9;
             Entity.offsetCoord 'global(LIFT_RIGHT_DOOR)' 'z' 0.9;
-            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'z' -0.9;
-            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'z' 0.9;
-            World.setBlocks 0; 'barrier' 160; 59; -339; 160; 57; -340;
+            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'z' 0.9;
+            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'z' -0.9;
+            World.setBlocks 0; 'barrier' 160; 57; -341; 160; 59; -340;
             World.sound 'shiver:ambience.heavy_metal_move1' 1; 1; 160; 57; -340;
             setGlobal 'PAUSE_OBJECTIVE' 1
-            wait 60
+            wait 20
+            run 'maps/common/util/spawn_props' '*' [[]; ['hotel_vhod.'; 'server.'; 'kvartirs.']]
+            Entity.displayTeleportDuration 'global(LIFT_CABINE_RIGHT_DOOR)' 2;
+            Entity.displayTeleportDuration 'global(LIFT_CABINE_LEFT_DOOR)' 2;
+            Entity.displayTeleportDuration 'global(LIFT_CABINE)' 2;
+            wait 40
             Shiver.removeZombies 0;
+            World.sound 'shiver:ambience.doormove1' 2; 0.75; 162; 65; -341;
+            setVars [
+                'up'; 65
+            ]
+            @up
+            set 'up' var(up) - 1
+            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' 0.05;
+            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' 0.05;
+            Entity.offsetCoord 'global(LIFT_CABINE)' 'y' 0.05;
+            wait 1
+            if *up { jump 'up' }
             jump 'return'
             @display
             Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'
@@ -172,7 +197,8 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             'LIFT_RIGHT_DOOR'; *rightDoor;
             'LIFT_LEFT_DOOR'; *leftDoor;
             'LIFT_CABINE_RIGHT_DOOR'; *cabineRightDoor;
-            'LIFT_CABINE_LEFT_DOOR'; *cabineLeftDoor
+            'LIFT_CABINE_LEFT_DOOR'; *cabineLeftDoor;
+            'LIFT_CABINE'; *cabine
         ]
     }
     wait 60

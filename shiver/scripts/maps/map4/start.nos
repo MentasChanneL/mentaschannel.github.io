@@ -172,7 +172,8 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             Shiver.removeZombies 0;
             World.sound 'shiver:ambience.doormove1' 2; 0.75; 162; 65; -341;
             setVars [
-                'up'; 65
+                'up'; 65;
+                'down'; 40
             ]
             @up
             set 'up' var(up) - 1
@@ -206,6 +207,13 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             wait 40
             World.sound 'shiver:ambience.elevator1' 2; 1; 162; 65; -341;
             World.sound 'shiver:ambience.elevator2' 3; 0.75; 162; 65; -341;
+            @fall
+            set 'down' var(down) - 1
+            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' -0.5;
+            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' -0.5;
+            Entity.offsetCoord 'global(LIFT_CABINE)' 'y' -0.5;
+            if *down { jump 'fall' }
+            
             jump 'return'
             @display
             Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'

@@ -199,6 +199,13 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
                 1;
                 0.9
             ]
+            World.stopSound 'shiver:ambience.doormove1'
+            World.sound 'shiver:ambience.vent_open3' 0.8; 0.6; 162; 65; -341;
+            wait 60
+            World.sound 'shiver:ambience.gate_move1' 1; 0.75; 162; 65; -341;
+            wait 40
+            World.sound 'shiver:ambience.elevator1' 2; 1; 162; 65; -341;
+            World.sound 'shiver:ambience.elevator2' 3; 0.75; 162; 65; -341;
             jump 'return'
             @display
             Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'

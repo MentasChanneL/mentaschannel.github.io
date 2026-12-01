@@ -15,9 +15,14 @@ forEach '*' 'pl' 'players' {
 }
 World.privateSound 'shiver:ambience.lose' 1; 1;
 wait 28
+message 'p2'
 runInLine 'maps/common/run_cameras' [*arg.0]
 
+message 'p1'
+
 if len(arg.0) <= 0 { wait 30 }
+
+message 'p3'
 
 Shiver.getAllPlayers 'players'
 forEach '*' 'pl' 'players' {
@@ -26,6 +31,7 @@ forEach '*' 'pl' 'players' {
     Player.gamemode *pl 'spectator'
     Player.disableMove *pl 999999
 }
+message 'p4'
 Shiver.clearMap
 wait 5
 Shiver.title 10; 60; 20; '' '<#c40000><tr:shiver.message.lose>'

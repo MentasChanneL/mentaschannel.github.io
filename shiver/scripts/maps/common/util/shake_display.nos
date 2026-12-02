@@ -56,6 +56,7 @@ list.remove 'offsets' *lastIndex
 list.unpack 'offset' ['ox'; 'oy'; 'oz']
 
 Entity.displaySetOffset *uuid var(baseX) + var(ox) * var(amplitude); var(baseY) + var(oy) * var(amplitude); var(baseZ) + var(oz) * var(amplitude); 'set'
+Entity.displayInterpolation *uuid 0; 1;
 
 # Уменьшаем амплитуду
 set 'amplitude' var(amplitude) * var(multy)
@@ -70,3 +71,4 @@ jump 'repeat'
 @finish
 # Возвращаем исходное положение
 Entity.displaySetOffset *uuid *baseX; *baseY; *baseZ; 'set'
+Entity.displayInterpolation *uuid 0; 1;

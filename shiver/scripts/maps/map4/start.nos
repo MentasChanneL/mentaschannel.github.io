@@ -173,33 +173,47 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             World.sound 'shiver:ambience.doormove1' 2; 0.75; 162; 65; -341;
             setVars [
                 'up'; 65;
-                'down'; 40
+                'down'; 30
             ]
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.setCoord *player 'y' 57.1;
+                Entity.effect *player 'levitation' -1; 0; 0; 0; 1;
+            }
             @up
             set 'up' var(up) - 1
             Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' 0.05;
             Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' 0.05;
             Entity.offsetCoord 'global(LIFT_CABINE)' 'y' 0.05;
             Entity.offsetCoord 'global(LIFT_ROOT)' 'y' 0.05;
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.setVelocity *player 0; 0.051; 0;
+            }
             wait 1
             if *up { jump 'up' }
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.effect *player 'levitation' 0; 0; 0; 0; 1;
+                Entity.setCoord *player 'y' 60.25;
+            }
             run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE)';
-                0.5;
+                0.25;
                 1;
-                0.9
+                0.8
             ]
             run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE_LEFT_DOOR)';
-                0.5;
+                0.25;
                 1;
-                0.9
+                0.8
             ]
             run 'maps/common/util/shake_display' '*' [
                 'global(LIFT_CABINE_RIGHT_DOOR)';
-                0.5;
+                0.25;
                 1;
-                0.9
+                0.8
             ]
             World.stopSound 'shiver:ambience.doormove1'
             World.sound 'shiver:ambience.vent_open3' 0.8; 0.6; 162; 65; -341;
@@ -208,13 +222,54 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             wait 40
             World.sound 'shiver:ambience.elevator1' 2; 1; 162; 65; -341;
             World.sound 'shiver:ambience.elevator2' 3; 0.75; 162; 65; -341;
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.attribute *player 'generic_gravity' 2;
+            }
             @fall
             set 'down' var(down) - 1
-            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' -0.5;
-            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' -0.5;
-            Entity.offsetCoord 'global(LIFT_CABINE)' 'y' -0.5;
-            Entity.offsetCoord 'global(LIFT_ROOT)' 'y' -0.5;
+            Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' -0.8;
+            Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' -0.8;
+            Entity.offsetCoord 'global(LIFT_CABINE)' 'y' -0.8;
+            Entity.offsetCoord 'global(LIFT_ROOT)' 'y' -0.8;
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.setVelocity *player 0; -5; 0;
+                Entity.effect *player 'slow_falling' 5; 0; 0; 0; 1;
+                Entity.effect *player 'resistance' 5; 127; 0; 0; 1;
+            }
+            wait 1
             if *down { jump 'fall' }
+            World.sound 'shiver:ambience.vent_open3' 2; 0.75; 162; 36; -340
+            World.sound 'minecraft:entity.generic.explode' 2; 0.5; 162; 36; -340
+            World.sound 'shiver:metal' 2; 0.6; 162; 36; -340
+            World.sound 'shiver:metal' 2; 0.6; 162; 36; -340
+            World.particle 163; 37; -340; '{"type": "bubble_column_up", "count": 100, "spread": {"first": 2, "second": 2}}'
+            World.particle 163; 36; -340; '{"type": "bubble_column_up", "count": 100, "spread": {"first": 2, "second": 2}}'
+            World.particle 163; 36; -340; '{"type": "mycelium", "count": 100, "spread": {"first": 2, "second": 2}}'
+            run 'maps/common/util/shake_display' '*' [
+                'global(LIFT_CABINE)';
+                0.35;
+                1;
+                0.8
+            ]
+            run 'maps/common/util/shake_display' '*' [
+                'global(LIFT_CABINE_LEFT_DOOR)';
+                0.35;
+                1;
+                0.8
+            ]
+            run 'maps/common/util/shake_display' '*' [
+                'global(LIFT_CABINE_RIGHT_DOOR)';
+                0.35;
+                1;
+                0.8
+            ]
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.attribute *player 'generic_gravity' 0.08;
+            }
+            Entity.itemDisplaySetItem 'global(LIFT_CABINE)' 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMTM1LjBmXX0sIm1pbmVjcmFmdDpjdXN0b21fbmFtZSI6e2JvbGQ6MGIsaXRhbGljOjBiLG9iZnVzY2F0ZWQ6MGIsc3RyaWtldGhyb3VnaDowYix0ZXh0OiLQodC70L7QvNCw0L3QvdGL0Lkg0LvQuNGE0YIiLHVuZGVybGluZWQ6MGJ9fSxjb3VudDoxLGlkOiJtaW5lY3JhZnQ6bGVhdGhlcl9ob3JzZV9hcm1vciJ9'
             run 'maps/map4/stage2' '*' []
             jump 'return'
             @display
@@ -222,6 +277,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             @return pass
         }
         message 'New task:<br> lift is here'
+        Shiver.setBossbarTitle 'Survivors in lift 0/global(SURVIVORS_COUNT)'
         World.privateSound 'shiver:ambience.button15' 1; 0.5;
         Entity.spawn 'liftFloor' 163; 54; -340; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntBdHRhY2hGYWNlOjBiLEludnVsbmVyYWJsZToxYixOb0FJOjFiLE5vR3Jhdml0eToxYixTaWxlbnQ6MWIsaWQ6Im1pbmVjcmFmdDpzaHVsa2VyIn19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpwaWdfc3Bhd25fZWdnIn0='
         Entity.attribute *liftFloor 'generic_scale' 3;

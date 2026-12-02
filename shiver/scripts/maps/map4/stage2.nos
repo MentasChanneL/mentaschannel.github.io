@@ -1,0 +1,113 @@
+setGlobals [
+    'PAUSE_OBJECTIVE'; 1;
+    'ENABLE_MUTATION'; 1;
+    'ZOMBIE_TYPES_OBJECTIVE'; ['2'; '13'];
+    'GAS_LEAK'; 1;
+    'MAX_BAR_CLICKS'; 80
+]
+
+Shiver.clearZombieSpawn
+Shiver.addZombieSpawn 'trubi.vent1' 0; 0; 172.5; 46.5; -337.5; 0; 0;
+
+run 'maps/common/util/spawn_props' '*' [['mostik.'; 'bar.']]
+
+World.setBlocks 0; 'barrier' 181; 43; -323; 181; 40; -322;
+World.setBlocks 0; 'barrier' 177; 41; -322; 181; 42; -324;
+World.setBlocks 0; 'structure_void' 183; 40; -322; 182; 39; -323;
+
+parallel '*' [] {
+    @tick
+    World.particle 183.5; 41.5; -322.01; '{"type": "flame", "motion": {"x": 0, "y": 0, "z": -0.1}}'
+    World.particle 183.5; 41.5; -322.01; '{"type": "poof", "motion": {"x": 0, "y": 0, "z": -0.1}}'
+    if var(i) % 30 == 0 {
+        World.sound 'shiver:ambience.steam2' 1; 0.9; 183.5; 41.5; -322.01;
+    }
+    set 'i' var(i) + 3
+    wait 3
+    if global(GAS_LEAK) { jump 'tick' }
+}
+
+Shiver.addClickableBlocks 'close_leak' 'global(TEAM_SURVIVORS)' 1; 195.5; 42.5; -323.5; 195.5; 42.5; -323.5; [] {
+    Shiver.removeClickableBlocks 'close_leak'
+    parallel '*' [] {
+        World.sound 'shiver:ambience.lever1' 2; 1; 195; 42; -323;
+        Shiver.getProp 'trubi.valve' 'uuid'
+        set 'angle' 180
+        @angle
+        Entity.displayRotations *uuid 0; 0; -5; 'add_local'
+        Entity.displayInterpolation *uuid 0; 1;
+        set 'angle' var(angle) - 5
+        wait 1
+        if *angle { jump 'angle' }
+    }
+    setGlobal 'GAS_LEAK' 0
+    World.setBlocks 0; 'air' 181; 43; -323; 181; 40; -322;
+    World.setBlocks 0; 'air' 177; 41; -322; 181; 42; -324;
+    World.setBlocks 0; 'air' 183; 40; -322; 182; 39; -323;
+}
+
+Shiver.spawnTrigger 'trubi.addSpawn1' 'global(TEAM_SURVIVORS)' 0; 198; 42; -322; 202; 45; -325; [] {
+    Shiver.addZombieSpawn 'trubi1' 0; 1; 178.5; 44.5; -319.5; -90; 0;
+    World.cloneBlocks 213; 35; -345; 220; 36; -343; 213; 43; -345; 'false' 'false'
+}
+
+Shiver.spawnTrigger 'bar.hint' 'global(TEAM_SURVIVORS)' 0; 207; 45; -338; 224; 42; -349; [] {
+    Shiver.addZombieSpawn 'bar1' 0; 1; 204.5; 45; -335.5; -45; 0;
+    run 'maps/common/obj/new_goal' '*' [
+        [1; 1; 'Cut it'; 217; 44; -341.7];
+        [1; 'Cut setka'];
+        [1; 'bla bla bla cut setka'; 1];
+        ['Тупик... Хотя барная стойка закрыта сеткой...'; 'Может её можно чем-то перерезать?'; 'Нужно поискать что-нибудь режущее...']
+    ]
+    wait 20 * 15
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 204.5; 45; -335.5; -45; 0;
+    wait 10
+    Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 204.5; 45; -335.5; -45; 0;
+    wait 10
+    run 'maps/map4/door_breaking' '*' [
+        'bar.door_to_bar';
+        '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+        '{"type": "block", "material": "stripped_dark_oak_log", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+        ['shiver:box.place'; 2; 0.5];
+        ['shiver:box.break'; 2; 0.7];
+        [208; 43.5; -334.5];
+        [];
+        [];
+        40;
+        4;
+        0;
+        [207; 42; -335];
+        [208; 44; -335];
+        ['5'; '4'; '2'; '7']
+    ]
+}
+
+Shiver.addClickableBlocks 'bar_task' 'global(TEAM_SURVIVORS)' 0; 220.5; 44.5; -342.5; 213.5; 43.5; -344.5; [] {
+    String.equals *hand 'item.saw' 'false' 'false' 'isSaw'
+    if !var(isSaw) { jump 'return' }
+    if global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) == -1 { jump 'return' }
+    World.sound 'shiver:ambience.grind' 2; 1; *blockX; *blockY; *blockZ;
+    Shiver.disableClickableBlocks 'bar_task' 3;
+    World.particle *blockX; *blockY; *blockZ; '{"type": "electric_spark", "count": 7, "spread": {"first": 0.5, "second": 0.5}}'
+    World.particle *blockX; *blockY; *blockZ; '{"type": "lava", "count": 1, "spread": {"first": 0.25, "second": 0.25}}'
+    if global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) == 0 {
+        setGlobal 'BAR_HP_var(blockX)_var(blockY)_var(blockZ)' global(MAX_BAR_CLICKS)
+    }
+    setGlobal 'BAR_HP_var(blockX)_var(blockY)_var(blockZ)' global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) - 1
+    Shiver.setProgressBar 1 - (global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) / global(MAX_BAR_CLICKS)); 0;
+    if global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) > 0 { jump 'return' }
+    World.setBlocks 1; 'air' *blockX; *blockY; *blockZ; *blockX; *blockY; *blockZ;
+    World.particle *blockX; *blockY; *blockZ; '{"type": "block", "material": "yellow_stained_glass_pane", "count": 50, "spread": {"first": 0.5, "second": 0.5}}'
+    World.sound 'shiver:metal' 1; 1; *blockX; *blockY; *blockZ;
+    setGlobal 'BAR_HP_var(blockX)_var(blockY)_var(blockZ)' -1
+    @return pass
+}
+
+Shiver.spawnTrigger 'removeSaw' 'global(TEAM_SURVIVORS)' 0; 214; 45; -346; 221; 42; -343; [] {
+    Shiver.getPlayers 'players'
+    forEach '*' 'player' 'players' {
+        Shiver.removeItem *player 'item.saw'
+    }
+    Shiver.removeClickableBlocks 'bar_task'
+    run 'maps/common/obj/reset_mutation' '*' [100]
+}

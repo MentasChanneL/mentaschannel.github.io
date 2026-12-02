@@ -1,0 +1,71 @@
+# Shiver map script | REPIS
+# Объявление нового задания
+# Аргументы:
+# 0 - Настройки маркера [удалить прошлые 1/0; стиль 0 - нет/1 - стрелка вниз; 'text'; x; y; z]
+# 1 - Настройки боссбара [стиль 1 цель/0 без стиля; 'text']
+# 2 - Настройки текста задания [стиль 1 цель/0 без стиля; 'text'; звук 1/0]
+# 3 - Настройки лора-текста ['text1'; 'text2'; 'text2']
+
+setGlobal 'GOAL_ID' global(GOAL_ID) + 1
+set 'goalID' global(GOAL_ID)
+
+if len(arg.0) <= 0 { jump 'bossbar' }
+list.unpack 'arg.0' ['removeLast'; 'style'; 'text'; 'x'; 'y'; 'z']
+setVars [
+    'prefix'; '';
+    'suffix'; ''
+]
+if var(style) == 1 {
+    setVars [
+        'prefix'; '';
+        'suffix'; '<br><#EACC72>⏷'
+    ]
+}
+run 'entity/hint/spawn' '*' [
+    'var(prefix)var(text)var(suffix)';
+    [*x; *y; *z];
+    *removeLast
+]
+
+@bossbar
+if len(arg.1) <= 0 { jump 'text' }
+list.unpack 'arg.1' ['style'; 'text']
+setVars [
+    'prefix'; '⋆ <#E0D6BC>';
+    'suffix'; ' ⋆'
+]
+if var(style) == 1 {
+    setVars [
+        'prefix'; '<#EA8D4F><tr:shiver.message.goall:"<#F9DB8E>';
+        'suffix'; '">'
+    ]
+}
+Shiver.setBossbarTitle 'var(prefix)var(text)var(suffix)'
+
+@text
+if len(arg.2) <= 0 { jump 'lore' }
+list.unpack 'arg.2' ['style'; 'text'; 'sound']
+setVars [
+    'prefix'; 'ℹ <#E0D6BC>';
+    'suffix'; ''
+]
+if var(style) == 1 {
+    setVars [
+        'prefix'; '<br><#F2D282>| <#DDC077><tr:shiver.message.new_goal><br><#D3C5A0>global(MARK_CHAR) ';
+        'suffix'; '<br>'
+    ]
+}
+message 'global(prefix)global(text)global(suffix)'
+if *sound {
+    World.privateSound 'shiver:ambience.button15' 1; 0.5;
+}
+
+@lore
+if len(arg.3) <= 0 || var(goalID) != global(GOAL_ID) { jump 'return' }
+list.get 'arg.3' 0; 'text'
+list.remove 'arg.3' 0;
+Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' *text
+wait var(wait) + 40
+jump 'lore'
+
+@return pass

@@ -55,7 +55,7 @@ if var(style) == 1 {
         'suffix'; '<br>'
     ]
 }
-message 'global(prefix)global(text)global(suffix)'
+message 'var(prefix)var(text)var(suffix)'
 if *sound {
     World.privateSound 'shiver:ambience.button15' 1; 0.5;
 }

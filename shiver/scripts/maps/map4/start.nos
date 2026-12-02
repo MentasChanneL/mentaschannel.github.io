@@ -96,7 +96,7 @@ Shiver.spawnTrigger 'kvartirs.openSpawn1' 'global(TEAM_SURVIVORS)' 0; 164; 47; -
     run 'maps/common/util/spawn_props' '*' [['trubi.']]
 }
 
-Shiver.spawnTrigger 'kvartirs.Ykiller' 'global(TEAM_SURVIVORS)' 2; 156; 50; -328; 139; 36; -370; [] {
+Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 156; 50; -328; 139; 36; -370; [] {
     forEach '*' 'target' 'targets' {
         Entity.damage *target 200; ''
     }

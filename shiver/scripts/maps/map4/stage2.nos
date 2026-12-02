@@ -40,6 +40,7 @@ Shiver.addClickableBlocks 'close_leak' 'global(TEAM_SURVIVORS)' 1; 195.5; 42.5; 
         wait 1
         if *angle { jump 'angle' }
     }
+    wait 20
     setGlobal 'GAS_LEAK' 0
     World.setBlocks 0; 'air' 181; 43; -323; 181; 40; -322;
     World.setBlocks 0; 'air' 177; 41; -322; 181; 42; -324;
@@ -49,6 +50,26 @@ Shiver.addClickableBlocks 'close_leak' 'global(TEAM_SURVIVORS)' 1; 195.5; 42.5; 
 Shiver.spawnTrigger 'trubi.addSpawn1' 'global(TEAM_SURVIVORS)' 0; 198; 42; -322; 202; 45; -325; [] {
     Shiver.addZombieSpawn 'trubi1' 0; 1; 178.5; 44.5; -319.5; -90; 0;
     World.cloneBlocks 213; 35; -345; 220; 36; -343; 213; 43; -345; 'false' 'false'
+    dict 'saw'
+    dict.set 'saw' 'item' 'item.saw'
+    dict.set 'saw' 'scale' '{"x": 1, "y": 1, "z": 1}' 
+    dict.set 'saw' 'offset' '{"x": -0.25, "y": 0.1, "z": 0.2}'
+    dict.set 'saw' 'roll' 90
+    dict.set 'saw' 'width' 0.5
+    dict.set 'saw' 'height' 0.2
+    dict.set 'saw' 'uuid' 'map4.saw'
+    setVars [
+        'locations'; [
+            [209; 42; -338.25];
+            [212.3; 43.5; -325.5];
+            [216.5; 41; -331.5];
+            [209.55; 42; -330.65]
+        ]
+    ]
+    list.get 'locations' $random * len(locations); 'pos'
+    list.unpack 'pos' ['x'; 'y'; 'z']
+    dict.set 'saw' 'pos' '{"x": var(x), "y": var(y), "z": var(z), "yaw": 0, "pitch": 0}'
+    Shiver.placeLoot 'saw'
 }
 
 Shiver.spawnTrigger 'bar.hint' 'global(TEAM_SURVIVORS)' 0; 207; 45; -338; 224; 42; -349; [] {
@@ -110,4 +131,59 @@ Shiver.spawnTrigger 'removeSaw' 'global(TEAM_SURVIVORS)' 0; 214; 45; -346; 221; 
     }
     Shiver.removeClickableBlocks 'bar_task'
     run 'maps/common/obj/reset_mutation' '*' [100]
+    run 'maps/common/util/spawn_props' '*' [['fires.']]
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['13'; '2']
+}
+
+Shiver.spawnTrigger 'barSpawn2' 'global(TEAM_SURVIVORS)' 0; 224; 42.9; -352; 229; 40; -346; [] {
+    Shiver.addZombieSpawn 'barSpawn2' 1; 2; 232.5; 40; -349.5; 90; 0;
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['7'; '2'; '0'; '8']
+    run 'maps/map4/door_breaking' '*' [
+        'bar.door20';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+        ['shiver:box.place'; 0.8; 0.5];
+        ['shiver:box.break'; 2; 0.7];
+        [229.5; 41.5; -350.5];
+        [[229.5; 41; -350.5]];
+        [8];
+        10;
+        4;
+        0;
+        [229; 42; -351];
+        [229; 40; -351];
+        ['7'; '2'; '0'; '8']
+    ]
+}
+
+Shiver.spawnTrigger 'firesSpawn1' 'global(TEAM_SURVIVORS)' 0; 231; 52; -362; 241; 54; -356; [] {
+    Shiver.addZombieSpawn 'firesSpawn1' 1; 2; 243.5; 52; -358.5; 45; 0;
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['11'; '7'; '13']
+    run 'maps/map4/door_breaking' '*' [
+        'fires.door17';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+        '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+        ['shiver:box.place'; 0.9; 0.5];
+        ['shiver:box.break'; 2; 0.7];
+        [241.5; 53.5; -357.5];
+        [[243.5; 52; -357.5]];
+        [11];
+        10;
+        4;
+        0;
+        [241; 52; -358];
+        [241; 54; -358];
+        ['11'; '7'; '13']
+    ]
+}
+
+Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198; 57; -400; [] {
+    Shiver.addZombieSpawn 'poolSpawn1' 1; 2; 228.5; 57; -390.5; 90; 0;
+    setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['7'; '1'; '13']
+}
+
+Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 191; 53; -382; 252; 37; -438; [] {
+    forEach '*' 'target' 'targets' {
+        Entity.damage *target 200; ''
+    }
 }

@@ -180,6 +180,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' 0.05;
             Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' 0.05;
             Entity.offsetCoord 'global(LIFT_CABINE)' 'y' 0.05;
+            Entity.offsetCoord 'global(LIFT_ROOT)' 'y' 0.05;
             wait 1
             if *up { jump 'up' }
             run 'maps/common/util/shake_display' '*' [
@@ -212,6 +213,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             Entity.offsetCoord 'global(LIFT_CABINE_RIGHT_DOOR)' 'y' -0.5;
             Entity.offsetCoord 'global(LIFT_CABINE_LEFT_DOOR)' 'y' -0.5;
             Entity.offsetCoord 'global(LIFT_CABINE)' 'y' -0.5;
+            Entity.offsetCoord 'global(LIFT_ROOT)' 'y' -0.5;
             if *down { jump 'fall' }
             run 'maps/map4/stage2' '*' []
             jump 'return'

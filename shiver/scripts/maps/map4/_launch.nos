@@ -37,7 +37,7 @@ parallel '*' [] {
     Entity.displaySetOffset *helicopter 0; 80; -150; 'set'
     Entity.displayInterpolation *helicopter 110; 100;
     parallel '*' [] {
-        wait 55
+        wait 80
         World.sound 'shiver:ambience.map1heli' 16; 1.1; 209.5; 89.5; -389.5;
     }
     wait 100

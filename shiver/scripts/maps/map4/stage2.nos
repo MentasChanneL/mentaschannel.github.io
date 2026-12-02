@@ -1,5 +1,5 @@
 setGlobals [
-    'PAUSE_OBJECTIVE'; 1;
+    'PAUSE_OBJECTIVE'; 0;
     'ENABLE_MUTATION'; 1;
     'ZOMBIE_TYPES_OBJECTIVE'; ['2'; '13'];
     'GAS_LEAK'; 1;

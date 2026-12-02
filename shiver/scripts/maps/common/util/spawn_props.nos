@@ -15,7 +15,7 @@ list.get 'props' 0; 'prop'
 set 'i' var(i) + 1
 Shiver.getProp *prop 'uuid'
 Entity.remove *uuid
-if var(i) % 3 == 0 { wait 1; }
+if var(i) % 3 == 0 { wait 2; }
 list.remove 'props' 0;
 jump 'forRemove'
 @endForRemove
@@ -32,7 +32,7 @@ if len(props) <= 0 { jump 'endForSpawn' }
 list.get 'props' 0; 'prop'
 set 'i' var(i) + 1
 Shiver.placeProp *prop
-if var(i) % 3 == 0 { wait 1; }
+if var(i) % 3 == 0 { wait 2; }
 list.remove 'props' 0;
 jump 'forSpawn'
 @endForSpawn

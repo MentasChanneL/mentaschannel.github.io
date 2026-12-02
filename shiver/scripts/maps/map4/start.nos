@@ -37,7 +37,7 @@ parallel '*' [*timer] {
 }
 
 parallel '*' [*timer] {
-    wait var(arg.0) * 20 * 0.9
+    wait var(arg.0) * 20 * 0.8
     run 'maps/common/util/spawn_props' '*' [['server.'; 'kvartirs.']]
 }
 

@@ -6,7 +6,7 @@ setGlobals [
     'MAX_BAR_CLICKS'; 80
 ]
 
-World.time 10000;
+World.time 12000;
 Shiver.clearZombieSpawn
 Shiver.addZombieSpawn 'trubi.vent1' 0; 0; 172.5; 46.5; -337.5; 0; 0;
 
@@ -359,7 +359,6 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
             [0; 'bla bla bla join elevator'; 1];
             ['Ну наконецто! Вот и лифт на крышу!'; 'Возможно он даже работает?']
         ]
-        Shiver.setBossbarTitle 'Survivor in elevator 0/global(SURVIVORS_COUNT)'
         Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 2; 223; 70; -360; 219; 72; -354; [] {
             if len(targets) < global(SURVIVORS_COUNT) { jump 'display' }
             Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 0; 0; 0; 0; 0; 0; 0; [] { pass }
@@ -389,6 +388,8 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
                 wait 40
                 Shiver.title 20; 60; 10; 'global(BLACK_SCREEN)' ''
                 Shiver.removeZombies 0;
+                setGlobal 'PAUSE_OBJECTIVE' 1
+                Shiver.setBossbarTitle ''
                 run 'maps/common/util/spawn_props' '*' [[]; ['trubi.'; 'mostik.'; 'fires.'; 'bar.'; 'pool.'; 'water.']]
             }
             set 'up' 100
@@ -404,9 +405,6 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
             set 'up' var(up) -1
             if *up { jump 'up' }
             run 'maps/map4/stage3' '*' []
-            jump 'return'
-            @display
-            Shiver.setBossbarTitle 'Survivor in elevator 0/global(SURVIVORS_COUNT)'
             @return pass
         }
     }

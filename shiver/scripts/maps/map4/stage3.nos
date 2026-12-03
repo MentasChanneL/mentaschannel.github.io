@@ -1,7 +1,127 @@
-World.sound 'shiver:ambience.vent_open3' 2; 0.5; 239; 134; -376;
+setGlobal 'RADIO' 1
 
+World.setBlocks 0; 'andesite' 242; 134; -369; 241; 134; -370;
+World.sound 'shiver:ambience.vent_open3' 2; 0.5; 239; 134; -376;
+Shiver.clearZombieSpawn
+parallel '*' [] {
+    @tick
+    World.particle 239.5; 132; -395.5; '{"type": "campfire_signal_smoke", "count": 3, "spread": {"first": 10, "second": 2}, "motion": {"x": -0.07, "y": 0.1, "z": -0.07}}'
+    wait 1
+    jump 'tick'
+}
 message 'TODO SMART TELEPORT'
 Shiver.getPlayers 'players'
 forEach '*' 'player' 'players' {
     Entity.tp *player 239.5; 135.5; -375.5; -180; 0;
 }
+
+Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 189; 128; -446; 289; 38; -321; [] {
+    forEach '*' 'target' 'targets' {
+        Entity.damage *target 200; ''
+    }
+}
+
+run 'maps/common/obj/new_goal' '*' [
+    [1; 1; 'Turn on power'; 249.5; 136.5; -385.5];
+    [1; 'Turn on power'];
+    [1; 'bla bla bla turn on power'; 1];
+    ['Неужели мы у радиовышки?'; 'Нужно найти питание, возможно оно еще не сдохло.']
+]
+
+Shiver.addClickableBlocks 'task' 'global(TEAM_SURVIVORS)' 1; 249.5; 136.5; -386.5; 249.5; 136.5; -386.5; [] {
+    Shiver.removeClickableBlocks 'task'
+    Shiver.getProp 'final.el2' 'lever'
+    Entity.displayRotations *lever 0; 180; 0; 'add_local'
+    Entity.displayInterpolation *lever 0; 10;
+    World.sound 'shiver:ambience.lever7' 1; 1; *blockX; *blockY; *blockZ
+    run 'maps/common/obj/new_goal' '*' [
+        [1; 1; 'Call voeni'; 239.5; 136.5; -363.5];
+        [1; 'Call millitary'];
+        [0; 'bla bla bla call militari'; 1];
+        []
+    ]
+    parallel '*' [] {
+        wait 50
+        @tick
+        World.sound 'shiver:radio.accept' 4; 1; 240; 136; -364;
+        wait 300
+        if global(RADIO) { jump 'tick' }
+    }
+    parallel '*' [] {
+        @tick
+        World.sound 'shiver:ambience.radio2' 1; 1; 240; 135; -364;
+        wait 14 * 20
+        jump 'tick'
+    }
+    Shiver.addClickableBlocks 'task' 'global(TEAM_SURVIVORS)' 1; 240.5; 136.5; -363.5; 240.5; 136.5; -363.5; [] {
+        Shiver.removeClickableBlocks 'task'
+        Shiver.setBossbarTitle ''
+        setGlobal 'RADIO' 0
+        Entity.remove 'global(MAP_HINT)'
+        World.sound 'shiver:ambience.radio1' 1; 1; 240; 135; -364;
+        Shiver.getSetting *player 'voice' 'voice'
+        Entity.effect *player 'slowness' 30 + 70 + 50; 127; 0; 0; 1;
+        Entity.attribute *player 'generic_jump_strength' 0;
+        Entity.say *player 'shiver:person.var(voice).map4.anyone_here' 1; 1;
+        wait 30
+        Entity.say *player 'shiver:person.var(voice).map4.we_all_here' 1; 1;
+        wait 70
+        World.sound 'shiver:radio.ok' 4; 1; 240; 135; -364;
+        wait 55
+        Entity.say *player 'shiver:person.var(voice).map4.huh' 1; 1;
+        Entity.attribute *player 'generic_jump_strength' 0.42;
+    }
+}
+
+setVars [
+    'prepare'; 80;
+    'maxPrepare'; 80
+]
+@timer
+set 'prepare' var(prepare) - 1
+Shiver.setProgressBar 1 - var(prepare) / var(maxPrepare); 0;
+wait 20
+if *prepare { jump 'timer' }
+
+setGlobals [
+    'ENABLE_MUTATION'; 0;
+    'PAUSE_OBJECTIVE'; 0;
+    'ZOMBIE_TYPES_OBJECTIVE'; ['12'; '13'; '4'; '14'; '17']
+]
+
+World.toFallingBlocks '*' 242; 134; -369; 241; 134; -370;
+World.sound 'minecraft:entity.generic.explode' 5; 1; 241; 134; -370;
+World.particle 241.5; 135.5; -369.5; '{"type": "explosion", "count": 3, "spread": {"first": 0.5, "second": 0.5}}'
+Shiver.addZombieSpawn 'roof' 0; 2; 241.5; 133; -368.5; 0; 0;
+
+@wait
+wait 20
+if global(RADIO) { jump 'wait' }
+run 'maps/common/obj/new_goal' '*' [
+    [];
+    [1; 'Survive'];
+    [0; 'bla bla bla 2 min'; 1];
+    []
+]
+wait 60
+Shiver.music 'shiver:music.vertigo1' 1; 1;
+World.sound 'shiver:radio.fly1' 4; 1; 240; 135; -364;
+wait 27
+World.sound 'shiver:radio.fly2' 4; 1; 240; 135; -364;
+parallel '*' [] {
+    wait 20 * 60
+    Shiver.ent 'tank' 0; '9' 241.5; 133.5; -368.5; 0; 0;
+    Entity.setVelocity *tank 0; 3; 0;
+    World.sound 'shiver:weapon.melee.armature' 5; 0.6; 241.5; 133.5; -368.5;
+}
+setVars [
+    'timer'; 120;
+    'maxTimer'; 120
+]
+@timer2
+set 'timer' var(timer) - 1
+Shiver.setProgressBar var(timer) / var(maxTimer); *timer;
+wait 20
+if *timer { jump 'timer2' }
+
+message 'TODO'

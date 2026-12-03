@@ -46,8 +46,8 @@ Shiver.setBossbarTitle 'var(prefix)var(text)var(suffix)'
 if len(arg.2) <= 0 { jump 'lore' }
 list.unpack 'arg.2' ['style'; 'text'; 'sound']
 setVars [
-    'prefix'; 'ℹ <#E0D6BC>';
-    'suffix'; ''
+    'prefix'; '<br>ℹ <#E0D6BC>';
+    'suffix'; '<br>'
 ]
 if var(style) == 1 {
     setVars [

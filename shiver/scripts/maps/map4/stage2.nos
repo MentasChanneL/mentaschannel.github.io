@@ -371,7 +371,7 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
             Shiver.ent '*' global(ZOMBIE_LIFETIME); '13' 225.5; 68.5; -346.5; 0; 0;
             run 'maps/common/obj/reset_mutation' '*' [100]
             Shiver.getProp 'water.elevator_gate' 'gate'
-            Entity.displaySetOffset *gate 0; -4; 0; 'add'
+            Entity.displaySetOffset *gate 0; -3.5; 0; 'add'
             Entity.displayInterpolation *gate 0; 20;
             Entity.displayTeleportDuration *gate 2;
             World.sound 'shiver:ambience.heavy_metal_move1' 2; 0.9; 224; 70; -357;

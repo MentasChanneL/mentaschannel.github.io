@@ -1,0 +1,7 @@
+World.sound 'shiver:ambience.vent_open3' 2; 0.5; 239; 134; -376;
+
+message 'TODO SMART TELEPORT'
+Shiver.getPlayers 'players'
+forEach '*' 'player' 'players' {
+    Entity.tp *player 239.5; 135.5; -375.5; -180; 0;
+}

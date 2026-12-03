@@ -6,12 +6,6 @@ setGlobals [
 loadScript 'maps/map4/door_breaking'
 run 'maps/common/obj/objective_tick' '*' []
 
-run 'entity/hint/spawn' '*' [
-    'Door opens soon...<br><#FFE88C>⏷';
-    [205.5; 46; -373.5];
-    1
-]
-
 setVars [
     'timer'; 120
 ]
@@ -59,6 +53,7 @@ World.sound 'shiver:ambience.door' 3; 1; 204; 45; -374;
 Shiver.getProp 'hotel_vhod.security_door' 'door'
 Shiver.getProp 'hotel_vhod.car_alarm' 'light'
 Entity.displayTeleportDuration *door 20;
+Entity.remove 'global(MAP_HINT)'
 parallel '*' [10] {
     Shiver.getProp 'hotel_vhod.car_alarm' 'light'
     @for
@@ -117,7 +112,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
         [1; 1; 'Call elevator'; 159.5; 58.5; -337.5];
         [1; 'Call elevator'];
         [1; 'bla bla bla call elevator'; 1];
-        ['Вот и лифт на крышу!'; ['Вызовим его, может он работает...']]
+        ['Вот и лифт на крышу!'; 'Вызовим его, может он работает...']
     ]
     Shiver.addClickableBlocks 'call_lift' 'global(TEAM_SURVIVORS)' 1; 160.5; 58.5; -337.5; 160.5; 58.5; -337.5; [] {
         Shiver.removeClickableBlocks 'call_lift'

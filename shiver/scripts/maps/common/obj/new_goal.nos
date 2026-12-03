@@ -36,7 +36,7 @@ setVars [
 ]
 if var(style) == 1 {
     setVars [
-        'prefix'; '<#EA8D4F><tr:shiver.message.goall:"<#F9DB8E>';
+        'prefix'; '<#EA8D4F><tr:shiver.message.goal:"<#F9DB8E>';
         'suffix'; '">'
     ]
 }

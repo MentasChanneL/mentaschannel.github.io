@@ -63,3 +63,10 @@ wait var(wait) + 40
 Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'На крыше отеля есть радиовышка, залезем и свяжемся с военными.'
 wait var(wait) + 40
 Shiver.showActionbar 'wait' global(LORE_SPEED); 'global(LORE_PREFIX)' 'Худшее уже позади...'
+wait var(wait) + 20
+run 'maps/common/obj/new_goal' '*' [
+    [1; 1; 'Door opens soon...'; 205.5; 46; -373.5];
+    [];
+    [0; 'your misssion: bla bla bla'; 1];
+    []
+]

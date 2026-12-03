@@ -53,7 +53,7 @@ Shiver.spawnTrigger 'trubi.addSpawn1' 'global(TEAM_SURVIVORS)' 0; 198; 42; -322;
     dict 'saw'
     dict.set 'saw' 'item' 'item.saw'
     dict.set 'saw' 'scale' '{"x": 1, "y": 1, "z": 1}' 
-    dict.set 'saw' 'offset' '{"x": -0.25, "y": 0.1, "z": 0.2}'
+    dict.set 'saw' 'offset' '{"x": 0.25, "y": 0.1, "z": 0.2}'
     dict.set 'saw' 'roll' 90
     dict.set 'saw' 'width' 0.5
     dict.set 'saw' 'height' 0.2
@@ -68,7 +68,7 @@ Shiver.spawnTrigger 'trubi.addSpawn1' 'global(TEAM_SURVIVORS)' 0; 198; 42; -322;
     ]
     list.get 'locations' $random * len(locations); 'pos'
     list.unpack 'pos' ['x'; 'y'; 'z']
-    dict.set 'saw' 'pos' '{"x": var(x), "y": var(y), "z": var(z), "yaw": 0, "pitch": 0}'
+    dict.set 'saw' 'pos' '{"x": var(x), "y": var(y), "z": var(z), "yaw": 90, "pitch": 0}'
     Shiver.placeLoot 'saw'
 }
 
@@ -76,7 +76,7 @@ Shiver.spawnTrigger 'bar.hint' 'global(TEAM_SURVIVORS)' 0; 207; 45; -338; 224; 4
     Shiver.addZombieSpawn 'bar1' 0; 1; 204.5; 45; -335.5; -45; 0;
     run 'maps/common/obj/new_goal' '*' [
         [1; 1; 'Cut it'; 217; 44; -341.7];
-        [1; 'Cut setka'];
+        [];
         [1; 'bla bla bla cut setka'; 1];
         ['Тупик... Хотя барная стойка закрыта сеткой...'; 'Может её можно чем-то перерезать?'; 'Нужно поискать что-нибудь режущее...']
     ]
@@ -133,6 +133,7 @@ Shiver.spawnTrigger 'removeSaw' 'global(TEAM_SURVIVORS)' 0; 214; 45; -346; 221; 
     run 'maps/common/obj/reset_mutation' '*' [100]
     run 'maps/common/util/spawn_props' '*' [['fires.']]
     setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['13'; '2']
+    Entity.remove 'global(MAP_HINT)'
 }
 
 Shiver.spawnTrigger 'barSpawn2' 'global(TEAM_SURVIVORS)' 0; 224; 42.9; -352; 229; 40; -346; [] {
@@ -180,6 +181,233 @@ Shiver.spawnTrigger 'firesSpawn1' 'global(TEAM_SURVIVORS)' 0; 231; 52; -362; 241
 Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198; 57; -400; [] {
     Shiver.addZombieSpawn 'poolSpawn1' 1; 2; 228.5; 57; -390.5; 90; 0;
     setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['7'; '1'; '13']
+    run 'maps/common/util/spawn_props' '*' [['water.']]
+    World.setBlocks 0; 'barrier' 237; 65; -366; 239; 64; -365;
+    World.setBlocks 1; 'light[level=10]' 242; 64; -365; 242; 64; -365;
+    World.setBlocks 1; 'light[level=12]' 241; 66; -382; 241; 66; -382;
+    Shiver.spawnTrigger 'waterSpawn1' 'global(TEAM_SURVIVORS)' 0; 228; 65; -420; 234.5; 68.5; -412.5; [] {
+        Shiver.addZombieSpawn 'waterSpawn1' 1; 2; 240.5; 65.5; -413.5; 90; 0;
+        run 'maps/map4/door_breaking' '*' [
+            'water.door3';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+            ['shiver:box.place'; 1; 0.5];
+            ['shiver:box.break'; 2; 0.7];
+            [237.5; 66.5; -413.5];
+            [[239.5; 65; -413.5; 90; 0]];
+            [11];
+            20;
+            4;
+            0;
+            [237; 65; -414];
+            [237; 67; -414];
+            ['13'; '7'; '0'; '8']
+        ]
+        setGlobal 'WATER_ELECTRIC' 1
+        setVars [
+            'electricWater'; [
+                [252; 63; -389; 238; 63.875; -364];
+                [238; 63; -364; 235; 63.875; -382]
+            ]
+        ]
+        forEach 'i' 'zone' 'electricWater' {
+            list.unpack 'zone' ['x1'; 'y1'; 'z1'; 'x2'; 'y2'; 'z2']
+            Shiver.spawnTrigger 'watervar(i)' 'global(TEAM_SURVIVORS)' 2; *x1; *y1; *z1; *x2; *y2; *z2; [] {
+                if !global(WATER_ELECTRIC) { jump 'return' }
+                forEach '*' 'target' 'targets' {
+                    if global(DAMAGE_CD_var(target)) > $time { jump 'skip' }
+                    setGlobal 'DAMAGE_CD_var(target)' $time + 10
+                    Entity.getPos *target 'pos'
+                    Entity.damage *target 2; ''
+                    World.sound 'minecraft:entity.player.attack.crit' 1; 2; *pos.x; *pos.y; *pos.z;
+                    World.sound 'shiver:ambience.zap' 1; 2; *pos.x; *pos.y; *pos.z;
+                    World.particle *pos.x; var(pos.y) + 1; *pos.z; '{"type": "electric_spark", "count": 15, "spread": {"first": 0.5, "second": 1}}'
+                    @skip pass
+                }
+                @return pass
+            }
+        }
+        parallel '*' [] {
+            @tick
+            if !global(WATER_ELECTRIC) { jump 'return' }
+            World.particle 245.5; 63.5; -374.5; '{"type": "electric_spark", "count": 50, "spread": {"first": 9.5, "second": 0.5}}'
+            wait 2
+            jump 'tick'
+            @return pass
+        }
+        parallel '*' [] {
+            setVars ['zone'; [239; 63; -388; 251; 63; -364]]
+            list.unpack 'zone' ['x1'; 'y1'; 'z1'; 'x2'; 'y2'; 'z2']
+            setVars [
+                'x1'; min(var(x1), var(x2));
+                'y1'; min(var(y1), var(y2));
+                'z1'; min(var(z1), var(z2));
+                'x2'; max(var(x1), var(x2));
+                'y2'; max(var(y1), var(y2));
+                'z2'; max(var(z1), var(z2))
+            ]
+            @tick
+            if !global(WATER_ELECTRIC) { jump 'return' }
+            setVars [
+                'x'; ((var(x2) - var(x1)) * $random) + var(x1);
+                'y'; ((var(y2) - var(y1)) * $random) + var(y1);
+                'z'; ((var(z2) - var(z1)) * $random) + var(z1)
+            ]
+            World.getBlock *x; *y; *z; 'block'
+            String.equals *block 'minecraft:water[level=0]' 'false' 'false' 'isWater'
+            if !var(isWater) { jump 'wait' }
+            parallel '*' [*x; *y; *z] {
+                World.fantomBlock 'light[level=15,waterlogged=true]' *arg.0; *arg.1; *arg.2
+                World.sound 'shiver:ambience.zap' 1; 0.8 + $random * 0.3; *arg.0; *arg.1; *arg.2
+                wait 2
+                World.hideFantomBlock *arg.0; *arg.1; *arg.2
+            }
+            @wait
+            wait 3 + $random * 15
+            jump 'tick'
+            @return pass
+        }
+    }
+    Shiver.spawnTrigger 'waterHint' 'global(TEAM_SURVIVORS)' 0; 234; 63; -383; 239; 71; -392; [] {
+        run 'maps/common/obj/new_goal' '*' [
+            [1; 1; 'Water is electric'; 236.5; 64.5; -381.5];
+            [];
+            [0; 'bla bla bla water is electric'; 1];
+            ['Аккуратно! Не касайтесь воды!'; 'Надо найти электрический щиток.']
+        ]
+        Shiver.addClickableBlocks 'electricLever' 'global(TEAM_SURVIVORS)' 1; 251.5; 64.5; -378.5; 251.5; 64.5; -378.5; [] {
+            Shiver.removeClickableBlocks 'electricLever'
+            if !global(WATER_ELECTRIC) { jump 'return' }
+            setGlobals [
+                'WATER_ELECTRIC'; 0
+            ]
+            run 'maps/common/obj/reset_mutation' '*' [60]
+            Entity.remove 'global(MAP_HINT)'
+            World.sound 'shiver:ambience.lever7' 1; 1; *blockX; *blockY; *blockZ;
+            Shiver.getProp 'water.el2' 'lever'
+            Entity.displayRotations *lever 0; 180; 0; 'add_local'
+            Entity.displayInterpolation *lever 1; 10;
+            World.setBlocks 1; 'air' 237; 65; -366; 239; 64; -365;
+            World.setBlocks 1; 'air' 242; 64; -365; 242; 64; -365;
+            World.setBlocks 1; 'air' 241; 66; -382; 241; 66; -382;
+            Shiver.getProp 'water.lamp6' 'lamp'
+            Entity.itemDisplaySetItem *lamp 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX2RhdGEiOntQdWJsaWNCdWtraXRWYWx1ZXM6eyJqdXN0Y3JlYXRpdmVwbHVzOmlkIjoiaXRlbSIsImp1c3RjcmVhdGl2ZXBsdXNfc3RhdHM6Y3VzdG9tX3RhZ3MiOltJOzEsNl19fSwibWluZWNyYWZ0OmN1c3RvbV9tb2RlbF9kYXRhIjp7ZmxvYXRzOlsxMDExNS4wZl19LCJtaW5lY3JhZnQ6Y3VzdG9tX25hbWUiOntib2xkOjBiLGl0YWxpYzowYixvYmZ1c2NhdGVkOjBiLHN0cmlrZXRocm91Z2g6MGIsdGV4dDoi0JvQsNC80L/QvtGH0LrQsCwg0LvQsNC80L/QsCwg0YHQstC10YIsINC+0YHQstC10YnQtdC90LjQtSIsdW5kZXJsaW5lZDowYn19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2hvcnNlX2FybW9yIn0='
+            Entity.spawnItemDisplay 'root' 219.5; 70.5; -356.5; 0; 0; 'global(EMPTY_ITEMSTACK)'
+            Entity.displayTeleportDuration *root 2;
+            World.regionToModel 'elevator' 223.5; 79.5; -340.5; 227; 95; -344; 223; 78; -338;
+            forEach '*' 'ent' 'elevator' {
+                Entity.rideOn *ent *root
+                Entity.displayTeleportDuration *ent 2;
+                wait 1
+            }
+            setGlobals [
+                'ROOF_ELEVATOR'; *elevator;
+                'ROOF_ELEVATOR_ROOT'; *root
+            ]
+            @return pass
+        }
+    }
+    Shiver.spawnTrigger 'water_spawn2' 'global(TEAM_SURVIVORS)' 0; 234; 70; -388; 245; 68; -372; [] {
+        Shiver.addZombieSpawn 'water2' 1; 2; 247.5; 68; -374.5; 90; 0;
+        run 'maps/map4/door_breaking' '*' [
+            'water.door101';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+            ['shiver:box.place'; 1; 0.5];
+            ['shiver:box.break'; 2; 0.7];
+            [245.5; 69.5; -374.5];
+            [[247.5; 68; -374.5; 90; 0]];
+            [11];
+            20;
+            4;
+            0;
+            [245; 70; -375];
+            [245; 68; -375];
+            ['13'; '7'; '0'; '8']
+        ]
+    }
+    Shiver.spawnTrigger 'water_spawn3' 'global(TEAM_SURVIVORS)' 0; 240; 63; -364; 236; 66; -356; [] {
+        setGlobal 'ZOMBIE_TYPES_OBJECTIVE' ['5'; '7'; '2'; '8']
+        Shiver.addZombieSpawn 'water3' 0; 2; 231.5; 59.5; -344.5; -125; 0;
+    }
+    Shiver.spawnTrigger 'water_spawn4' 'global(TEAM_SURVIVORS)' 0; 229; 63; -348; 224; 69; -353; [] {
+        wait 200
+        Shiver.addZombieSpawn 'water4' 0; 2; 222.5; 65; -350.5; 90; 0;
+        run 'maps/map4/door_breaking' '*' [
+            'bar.door31';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 10}';
+            '{"type": "block", "material": "polished_tuff", "spread": {"first": 0.75, "second": 1.5}, "count": 100}';
+            ['shiver:box.place'; 1; 0.5];
+            ['shiver:box.break'; 2; 0.7];
+            [224.5; 66.5; -350.5];
+            [[222.5; 65; -350.5; 90; 0]];
+            [4];
+            16;
+            4;
+            0;
+            [224; 65; -351];
+            [224; 67; -351];
+            ['13'; '7'; '0'; '8']
+        ]
+    }
+    Shiver.spawnTrigger 'roofElevator' 'global(TEAM_SURVIVORS)' 0; 229; 73; -360; 218; 70; -350; [] {
+        World.setBlocks 1; 'air' 224; 70; -356; 224; 72; -358;
+        run 'maps/common/obj/new_goal' '*' [
+            [1; 1; 'Elevator on roof'; 221.5; 71.5; -356.5];
+            [];
+            [0; 'bla bla bla join elevator'; 1];
+            ['Ну наконецто! Вот и лифт на крышу!'; 'Возможно он даже работает?']
+        ]
+        Shiver.setBossbarTitle 'Survivor in elevator 0/global(SURVIVORS_COUNT)'
+        Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 2; 223; 70; -360; 219; 72; -354; [] {
+            if len(targets) < global(SURVIVORS_COUNT) { jump 'display' }
+            Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 0; 0; 0; 0; 0; 0; 0; [] { pass }
+            Entity.remove 'global(MAP_HINT)'
+            World.setBlocks 1; 'barrier' 224; 70; -356; 224; 72; -358;
+            Shiver.ent '*' global(ZOMBIE_LIFETIME); '14' 225.5; 68.5; -346.5; 0; 0;
+            Shiver.ent '*' global(ZOMBIE_LIFETIME); '14' 225.5; 68.5; -346.5; 0; 0;
+            Shiver.ent '*' global(ZOMBIE_LIFETIME); '4' 225.5; 68.5; -346.5; 0; 0;
+            Shiver.ent '*' global(ZOMBIE_LIFETIME); '13' 225.5; 68.5; -346.5; 0; 0;
+            Shiver.ent '*' global(ZOMBIE_LIFETIME); '13' 225.5; 68.5; -346.5; 0; 0;
+            run 'maps/common/obj/reset_mutation' '*' [100]
+            Shiver.getProp 'water.elevator_gate' 'gate'
+            Entity.displaySetOffset *gate 0; -4; 0; 'add'
+            Entity.displayInterpolation *gate 0; 20;
+            Entity.displayTeleportDuration *gate 2;
+            World.sound 'shiver:ambience.heavy_metal_move1' 2; 0.9; 224; 70; -357;
+            loadScript 'maps/map4/stage3'
+            wait 60
+            copyToLocal 'ROOF_ELEVATOR' 'elevator'
+            World.sound 'shiver:ambience.doormove1' 4; 0.75; 221; 69; -357;
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.setCoord *player 'y' 70
+            }
+            parallel '*' [] {
+                wait 40
+                Shiver.title 20; 80; 10; 'global(BLACK_SCREEN)' ''
+                Shiver.removeZombies 0;
+                run 'maps/common/util/spawn_props' '*' [[]; ['trubi.'; 'mostik.'; 'fires.'; 'bar.'; 'pool.'; 'water.']]
+            }
+            set 'up' 100
+            @up
+            Entity.offsetCoord 'global(ROOF_ELEVATOR_ROOT)' 'y' 0.1;
+            Entity.offsetCoord *gate 'y' 0.1;
+            Shiver.getPlayers 'players'
+            forEach '*' 'player' 'players' {
+                Entity.effect *player 'levitation' 4; 1; 0; 0; 1;
+                Entity.setVelocity *player 0; 0.1; 0;
+            }
+            wait 1
+            set 'up' var(up) -1
+            if *up { jump 'up' }
+            run 'maps/map4/stage3' '*' []
+            jump 'return'
+            @display
+            Shiver.setBossbarTitle 'Survivor in elevator 0/global(SURVIVORS_COUNT)'
+            @return pass
+        }
+    }
 }
 
 Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 191; 53; -382; 252; 37; -438; [] {

@@ -25,10 +25,12 @@ if global(PAUSE_OBJECTIVE) {
 
 if !global(ENABLE_MUTATION) { jump 'zspawn' }
 
-if global(MUTATION_OBJECTIVE) < global(MAX_MUTATION_OBJECTIVE) {
+ifelse global(MUTATION_OBJECTIVE) < global(MAX_MUTATION_OBJECTIVE) {
     setGlobal 'MUTATION_OBJECTIVE' global(MUTATION_OBJECTIVE) + 1
     set 'mutationProcent' floor((global(MUTATION_OBJECTIVE) / global(MAX_MUTATION_OBJECTIVE)) * 100)
     run 'maps/common/obj/display_mutation' '*' [*mutationProcent]
+} {
+    run 'maps/common/obj/display_mutation' '*' [100]
 }
 
 if global(MUTATION_OBJECTIVE) > global(MAX_MUTATION_OBJECTIVE) && global(MAX_MUTATION_OBJECTIVE) < 0 {

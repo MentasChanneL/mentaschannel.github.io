@@ -14,7 +14,7 @@ setVars [
     'z'; -371.7
 ]
 list.unpack 'pos' ['ex'; 'ey'; 'ez']
-set 'distance' sqrt(pow(var(ex) - var(x), 2) + pow(var(ey) - var(y), 2) + pow(var(ez) - var(z), 2)) - var(radius)
+set 'distance' sqrt(pow(var(ex) - var(x), 2) + pow(var(ey) - var(y), 2) + pow(var(ez) - var(z), 2)) - var(radius) + 2
 if *distance { jump 'return' }
 
 setGlobals [
@@ -22,6 +22,7 @@ setGlobals [
     'APARTAMENTS_WALL_DESTROYED'; 1;
     'ZOMBIE_TYPES_OBJECTIVE'; ['2'; '7'; '0'; '5']
 ]
+Entity.remove 'global(MAP_HINT)'
 World.setBlocks 1; 'air' 183; 43; -374; 184; 44; -373;
 Shiver.getProp 'kvartirs.bricks_wall' 'uuid'
 Entity.remove *uuid

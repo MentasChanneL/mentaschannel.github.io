@@ -207,6 +207,8 @@ if var(hoverStep) % 10 == 0 {
         jump 'heliGathered'
     }
 }
+# Лимит ожидания эвакуации: 25 секунд (500 тиков).
+if var(hoverStep) >= 500 { jump 'heliGathered' }
 set 'hoverStep' var(hoverStep) + 1
 wait 1
 jump 'heliGather'
@@ -267,14 +269,19 @@ ifelse var(moveStep) <= 45 {
         'moveZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
         'moveYaw'; 121 - var(turnAngle);
         'movePitch'; var(turnStartPitch) * (1 - var(turnBlend)) + var(turnTargetPitch) * var(turnBlend);
-        'moveRoll'; var(turnStartRoll) * (1 - var(turnBlend)) - 16 * var(turnSin) * var(turnBlend)
+        'moveRoll'; var(turnStartRoll) * (1 - var(turnBlend)) - 24 * var(turnSin) * var(turnBlend)
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; *moveYaw; 0
     Entity.displayRotations *helicopter 90; *movePitch; *moveRoll; 'set'
     Entity.displayInterpolation *helicopter 0; 1;
 } {
-    # После полукруга продолжаем по касательной с той же скоростью.
-    set 'returnDistance' var(turnSpeed) * (var(moveStep) - 45)
+    # После полукруга плавно разгоняемся ещё на 50% за первые 10 тиков.
+    set 'returnStep' var(moveStep) - 45
+    ifelse var(returnStep) <= 10 {
+        set 'returnDistance' var(turnSpeed) * (var(returnStep) + 0.05 * var(returnStep) * (var(returnStep) + 1) / 2)
+    } {
+        set 'returnDistance' var(turnSpeed) * (1.5 * var(returnStep) - 2.25)
+    }
     setVars [
         'moveX'; var(turnEndX) - var(turnHX) * var(returnDistance);
         'moveY'; 144.5;

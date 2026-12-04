@@ -129,24 +129,24 @@ wait 20
 if *timer { jump 'timer2' }
 
 # Спасательный вертолёт
-# Выразительный подлёт, живое зависание, широкий полукруговой разворот и обратный вылет
+# Выразительный подлёт, постоянное зависание, широкий полукруговой разворот и обратный вылет
 
 # Модель из maps/map1/victory
 Entity.spawnItemDisplay 'helicopter' 326.5; 160.5; -343.5; 121; 0; 'global(EMPTY_ITEMSTACK)'
 Entity.displaySetScale *helicopter 8; 8; 8; 'set'
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
-Entity.displayInterpolation *helicopter 0; 2;
 Entity.displayTeleportDuration *helicopter 2
 Entity.itemDisplaySetItem *helicopter 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMDcxLjBmXX19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2hvcnNlX2FybW9yIn0='
 
 wait 5
 
 # ПОДЛЁТ
-# Кубическая кривая: лёгкий набор высоты, затем плавное снижение и энергичное торможение.
+# Длинная кубическая траектория с заметной дугой по высоте.
+# Pitch задаётся через Entity.tp, как в рабочей анимации map1/victory.
 set 'flightStep' 0
 @heliApproach
-set 'flightT' var(flightStep) / 140
-set 'flightEase' var(flightT) * var(flightT) * (3 - 2 * var(flightT))
+set 'flightT' var(flightStep) / 180
+set 'flightEase' 3 * pow(var(flightT), 2) - 2 * pow(var(flightT), 3)
 set 'flightU' 1 - var(flightEase)
 setVars [
     'flightB0'; pow(var(flightU), 3);
@@ -156,55 +156,25 @@ setVars [
 ]
 setVars [
     'flightX'; var(flightB0) * 326.5 + var(flightB1) * 307.5 + var(flightB2) * 260.5 + var(flightB3) * 239.5;
-    'flightY'; var(flightB0) * 160.5 + var(flightB1) * 166 + var(flightB2) * 154 + var(flightB3) * 144.5;
-    'flightZ'; var(flightB0) * -343.5 + var(flightB1) * -354.5 + var(flightB2) * -382.5 + var(flightB3) * -395.5;
-    'flightPitch'; -4 + 21 * pow(var(flightEase), 4);
+    'flightY'; var(flightB0) * 160.5 + var(flightB1) * 168 + var(flightB2) * 151 + var(flightB3) * 144.5;
+    'flightZ'; var(flightB0) * -343.5 + var(flightB1) * -352 + var(flightB2) * -382 + var(flightB3) * -395.5;
+    'flightPitch'; -2 - 10 * pow(var(flightEase), 4);
     'flightRoll'; -10 * sin(var(flightEase) * 180);
-    'flightYaw'; 121 + 8 * var(flightEase)
+    'flightYaw'; 121 + 3 * sin(var(flightEase) * 90)
 ]
-Entity.tp *helicopter *flightX; *flightY; *flightZ; *flightYaw; 0
-Entity.displayRotations *helicopter 90; *flightPitch; *flightRoll; 'set'
+Entity.tp *helicopter *flightX; *flightY; *flightZ; *flightYaw; *flightPitch
+Entity.displayRotations *helicopter 90; 0; *flightRoll; 'set'
 Entity.displayInterpolation *helicopter 0; 2;
-if var(flightStep) >= 140 { jump 'heliArrived' }
+if var(flightStep) >= 180 { jump 'heliArrived' }
 set 'flightStep' var(flightStep) + 1
 wait 1
 jump 'heliApproach'
 
-# ЗАВИСАНИЕ
-# Вертолёт остаётся в точке, но корпус и высота постоянно слегка покачиваются.
+# ЗАВИСАНИЕ И ОЖИДАНИЕ ИГРОКОВ
+# Не отдельный parallel: тот же управляющий цикл двигает вертолёт каждый тик,
+# поэтому он не может случайно остаться в статичной позе.
 @heliArrived
-setGlobal 'MAP4_HELI_HOVER_ACTIVE' 1
-parallel '*' [] {
-    set 'hoverStep' 0
-    @heliHover
-    if !global(MAP4_HELI_HOVER_ACTIVE) { jump 'heliHoverReturn' }
-
-    set 'hoverPhase' var(hoverStep) * 5
-    set 'hoverFade' min(var(hoverStep) / 35, 1)
-    setVars [
-        'hoverX'; 239.5 + 0.12 * sin(var(hoverPhase) * 0.7);
-        'hoverY'; 144.5 + 0.22 * sin(var(hoverPhase));
-        'hoverZ'; -395.5 + 0.10 * sin(var(hoverPhase) * 0.55);
-        'hoverYaw'; 129 - 8 + 1.8 * sin(var(hoverPhase) * 0.4);
-        'hoverPitch'; 17 * (1 - var(hoverFade)) + 6 * sin(var(hoverPhase) * 0.75) * var(hoverFade);
-        'hoverRoll'; 5 * sin(var(hoverPhase) * 0.6) * var(hoverFade)
-    ]
-    setGlobals [
-        'MAP4_HELI_HOVER_X'; *hoverX;
-        'MAP4_HELI_HOVER_Y'; *hoverY;
-        'MAP4_HELI_HOVER_Z'; *hoverZ;
-        'MAP4_HELI_HOVER_YAW'; *hoverYaw;
-        'MAP4_HELI_HOVER_PITCH'; *hoverPitch;
-        'MAP4_HELI_HOVER_ROLL'; *hoverRoll
-    ]
-    Entity.tp *helicopter *hoverX; *hoverY; *hoverZ; *hoverYaw; 0
-    Entity.displayRotations *helicopter 90; *hoverPitch; *hoverRoll; 'set'
-    Entity.displayInterpolation *helicopter 0; 2;
-    set 'hoverStep' var(hoverStep) + 1
-    wait 1
-    jump 'heliHover'
-    @heliHoverReturn pass
-}
+set 'hoverStep' 0
 
 # Маркер сбора: частица в центре будущего круга радиусом 3
 setGlobal 'MAP4_HELI_MARKER_ACTIVE' 1
@@ -217,51 +187,68 @@ parallel '*' [] {
     @heliMarkerReturn pass
 }
 
-# Ждём, пока все игроки окажутся в круге радиусом 3
 @heliGather
-Shiver.getPlayers 'heliPlayers'
+set 'hoverPhase' var(hoverStep) * 6
 setVars [
-    'heliPlayerCount'; len(heliPlayers);
-    'heliReadyCount'; 0
+    'hoverX'; 239.5 + 0.22 * sin(var(hoverPhase) * 0.7);
+    'hoverY'; 144.5 + 0.45 * sin(var(hoverPhase));
+    'hoverZ'; -395.5 + 0.18 * sin(var(hoverPhase) * 0.55);
+    'hoverYaw'; 121 + 3 * sin(var(hoverPhase) * 0.4);
+    'hoverPitch'; -8 + 8 * sin(var(hoverPhase) * 0.75);
+    'hoverRoll'; 9 * sin(var(hoverPhase) * 0.6)
 ]
-forEach '*' 'player' 'heliPlayers' {
-    Entity.getPos *player 'heliPlayerPos'
+Entity.tp *helicopter *hoverX; *hoverY; *hoverZ; *hoverYaw; *hoverPitch
+Entity.displayRotations *helicopter 90; 0; *hoverRoll; 'set'
+Entity.displayInterpolation *helicopter 0; 2;
+
+# Проверяем игроков каждые 10 тиков, но вертолёт продолжает качаться каждый тик.
+if var(hoverStep) % 10 == 0 {
+    Shiver.getPlayers 'heliPlayers'
     setVars [
-        'heliDx'; var(heliPlayerPos.x) - 239.5;
-        'heliDz'; var(heliPlayerPos.z) + 395.5
+        'heliPlayerCount'; len(heliPlayers);
+        'heliReadyCount'; 0
     ]
-    if pow(var(heliDx), 2) + pow(var(heliDz), 2) <= 9 && var(heliPlayerPos.y) >= 132.5 && var(heliPlayerPos.y) <= 137.5 {
-        set 'heliReadyCount' var(heliReadyCount) + 1
+    forEach '*' 'player' 'heliPlayers' {
+        Entity.getPos *player 'heliPlayerPos'
+        setVars [
+            'heliDx'; var(heliPlayerPos.x) - 239.5;
+            'heliDz'; var(heliPlayerPos.z) + 395.5
+        ]
+        if pow(var(heliDx), 2) + pow(var(heliDz), 2) <= 9 && var(heliPlayerPos.y) >= 132.5 && var(heliPlayerPos.y) <= 137.5 {
+            set 'heliReadyCount' var(heliReadyCount) + 1
+        }
+    }
+    if var(heliPlayerCount) > 0 && var(heliReadyCount) >= var(heliPlayerCount) {
+        jump 'heliGathered'
     }
 }
-if var(heliPlayerCount) <= 0 {
-    wait 10
-    jump 'heliGather'
-}
-if var(heliReadyCount) < var(heliPlayerCount) {
-    wait 10
-    jump 'heliGather'
-}
+set 'hoverStep' var(hoverStep) + 1
+wait 1
+jump 'heliGather'
 
-# Отключаем зависание и запоминаем текущую фазу качания для плавного перехода в разворот.
+# Все игроки собрались.
+@heliGathered
 setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
-setGlobal 'MAP4_HELI_HOVER_ACTIVE' 0
-wait 2
-set 'turnStartX' global(MAP4_HELI_HOVER_X)
-set 'turnStartY' global(MAP4_HELI_HOVER_Y)
-set 'turnStartZ' global(MAP4_HELI_HOVER_Z)
-set 'turnStartYaw' global(MAP4_HELI_HOVER_YAW)
-set 'turnStartPitch' global(MAP4_HELI_HOVER_PITCH)
-set 'turnStartRoll' global(MAP4_HELI_HOVER_ROLL)
+
+# Берём текущую позицию и ориентацию из последней итерации зависания.
+setVars [
+    'turnStartX'; var(hoverX);
+    'turnStartY'; var(hoverY);
+    'turnStartZ'; var(hoverZ);
+    'turnStartYaw'; var(hoverYaw);
+    'turnStartPitch'; var(hoverPitch);
+    'turnStartRoll'; var(hoverRoll)
+]
 
 # ШИРОКИЙ ПОЛУКРУГОВОЙ РАЗВОРОТ
-# Радиус 14 блоков, подъём до 4 блоков, крен в обратную сторону.
+# 120 шагов по 1 тику, радиус 16 блоков.
+# Боковой крен перевёрнут относительно предыдущей версии.
 set 'turnDirectionLength' sqrt(pow(239.5 - 326.5, 2) + pow(-395.5 + 343.5, 2))
 set 'turnHX' (239.5 - 326.5) / var(turnDirectionLength)
 set 'turnHZ' (-395.5 + 343.5) / var(turnDirectionLength)
 set 'turnQX' var(turnHZ) * -1
 set 'turnQZ' var(turnHX)
-set 'turnRadius' 14
+set 'turnRadius' 16
 set 'turnCenterX' var(turnStartX) - var(turnRadius) * var(turnQX)
 set 'turnCenterZ' var(turnStartZ) - var(turnRadius) * var(turnQZ)
 set 'turnEndX' var(turnStartX) - 2 * var(turnRadius) * var(turnQX)
@@ -270,43 +257,44 @@ set 'turnEndZ' var(turnStartZ) - 2 * var(turnRadius) * var(turnQZ)
 Entity.displayTeleportDuration *helicopter 2
 set 'turnStep' 0
 @heliSpin
-set 'turnT' var(turnStep) / 90
-set 'turnAngle' 180 * var(turnT)
+set 'turnT' var(turnStep) / 120
+set 'turnEase' 3 * pow(var(turnT), 2) - 2 * pow(var(turnT), 3)
+set 'turnAngle' 180 * var(turnEase)
 set 'turnSin' sin(var(turnAngle))
 set 'turnCos' cos(var(turnAngle))
 setVars [
     'turnX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
     'turnZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
-    'turnY'; var(turnStartY) + 4 * var(turnSin);
+    'turnY'; var(turnStartY) + 3 * var(turnSin);
     'turnYaw'; var(turnStartYaw) - var(turnAngle);
-    'turnPitch'; var(turnStartPitch) * (1 - var(turnT)) + 18 * var(turnSin);
-    'turnBank'; var(turnStartRoll) * (1 - var(turnT)) - 62 * var(turnSin)
+    'turnPitch'; var(turnStartPitch) - 20 * var(turnSin);
+    'turnBank'; var(turnStartRoll) * (1 - var(turnEase)) + 68 * var(turnSin)
 ]
-Entity.tp *helicopter *turnX; *turnY; *turnZ; *turnYaw; 0
-Entity.displayRotations *helicopter 90; *turnPitch; *turnBank; 'set'
+Entity.tp *helicopter *turnX; *turnY; *turnZ; *turnYaw; *turnPitch
+Entity.displayRotations *helicopter 90; 0; *turnBank; 'set'
 Entity.displayInterpolation *helicopter 0; 2;
-if var(turnStep) >= 90 { jump 'heliSpinEnd' }
+if var(turnStep) >= 120 { jump 'heliSpinEnd' }
 set 'turnStep' var(turnStep) + 1
 wait 1
 jump 'heliSpin'
 
 @heliSpinEnd
-Entity.tp *helicopter *turnEndX; var(turnStartY); *turnEndZ; var(turnStartYaw) - 180; 0
+set 'returnYaw' var(turnStartYaw) - 180
+Entity.tp *helicopter *turnEndX; var(turnStartY); *turnEndZ; *returnYaw; 0
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
 Entity.displayInterpolation *helicopter 0; 2;
 Entity.displayTeleportDuration *helicopter 2
 
 # ОБРАТНЫЙ ПОЛЁТ
-# Повторная кубическая траектория: набор высоты, ускорение и плавное торможение у точки старта.
-set 'returnP1X' var(turnEndX) - 25 * var(turnHX)
-set 'returnP1Z' var(turnEndZ) - 25 * var(turnHZ)
-set 'returnP2X' 326.5 + 25 * var(turnHX)
-set 'returnP2Z' -343.5 + 25 * var(turnHZ)
-set 'returnYaw' var(turnStartYaw) - 180
+# Кубическая траектория с касательной, совпадающей с выходом из разворота.
+set 'returnP1X' var(turnEndX) - 32 * var(turnHX)
+set 'returnP1Z' var(turnEndZ) - 32 * var(turnHZ)
+set 'returnP2X' 326.5 + 32 * var(turnHX)
+set 'returnP2Z' -343.5 + 32 * var(turnHZ)
 set 'returnStep' 0
 @heliReturn
-set 'returnT' var(returnStep) / 140
-set 'returnEase' var(returnT) * var(returnT) * (3 - 2 * var(returnT))
+set 'returnT' var(returnStep) / 180
+set 'returnEase' 3 * pow(var(returnT), 2) - 2 * pow(var(returnT), 3)
 set 'returnU' 1 - var(returnEase)
 setVars [
     'returnB0'; pow(var(returnU), 3);
@@ -318,17 +306,18 @@ setVars [
     'returnX'; var(returnB0) * var(turnEndX) + var(returnB1) * var(returnP1X) + var(returnB2) * var(returnP2X) + var(returnB3) * 326.5;
     'returnY'; var(returnB0) * var(turnStartY) + var(returnB1) * 151 + var(returnB2) * 156 + var(returnB3) * 160.5;
     'returnZ'; var(returnB0) * var(turnEndZ) + var(returnB1) * var(returnP1Z) + var(returnB2) * var(returnP2Z) + var(returnB3) * -343.5;
-    'returnPitch'; 18 * sin(var(returnEase) * 180);
-    'returnRoll'; -9 * sin(var(returnEase) * 180)
+    'returnPitch'; -15 * sin(var(returnEase) * 180);
+    'returnRoll'; -12 * sin(var(returnEase) * 180)
 ]
-Entity.tp *helicopter *returnX; *returnY; *returnZ; *returnYaw; 0
-Entity.displayRotations *helicopter 90; *returnPitch; *returnRoll; 'set'
+Entity.tp *helicopter *returnX; *returnY; *returnZ; *returnYaw; *returnPitch
+Entity.displayRotations *helicopter 90; 0; *returnRoll; 'set'
 Entity.displayInterpolation *helicopter 0; 2;
-if var(returnStep) >= 140 { jump 'heliReturnEnd' }
+if var(returnStep) >= 180 { jump 'heliReturnEnd' }
 set 'returnStep' var(returnStep) + 1
 wait 1
 jump 'heliReturn'
 
+# Мягкое торможение в исходной точке
 @heliReturnEnd
 Entity.tp *helicopter 326.5; 160.5; -343.5; *returnYaw; 0
 Entity.displayRotations *helicopter 90; 0; 0; 'set'

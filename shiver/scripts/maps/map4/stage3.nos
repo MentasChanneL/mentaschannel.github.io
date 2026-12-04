@@ -151,8 +151,8 @@ setVars [
     'flightZ'; -343.5 + (-395.5 + 343.5) * var(flightProgress);
     'flightPitch'; 12 * (1 - var(flightProgress))
 ]
-Entity.tp *helicopter *flightX; *flightY; *flightZ; 121; *flightPitch
-Entity.displayRotations *helicopter 90; 0; 0; 'set'
+Entity.tp *helicopter *flightX; *flightY; *flightZ; 121; 0
+Entity.displayRotations *helicopter 90; *flightPitch; 0; 'set'
 Entity.displayInterpolation *helicopter 0; 1;
 if var(flightStep) >= 100 { jump 'heliArrived' }
 set 'flightStep' var(flightStep) + 1
@@ -182,8 +182,8 @@ setVars [
     'hoverPitch'; 3 * sin(var(hoverPhase));
     'hoverRoll'; 3 * sin(var(hoverPhase) * 0.7)
 ]
-Entity.tp *helicopter *hoverX; *hoverY; *hoverZ; 121; *hoverPitch
-Entity.displayRotations *helicopter 90; 0; *hoverRoll; 'set'
+Entity.tp *helicopter *hoverX; *hoverY; *hoverZ; 121; 0
+Entity.displayRotations *helicopter 90; *hoverPitch; *hoverRoll; 'set'
 Entity.displayInterpolation *helicopter 0; 1;
 
 # Проверка сбора каждые 10 тиков.
@@ -251,10 +251,12 @@ ifelse var(moveStep) <= 63 {
         'moveX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
         'moveY'; var(turnStartY);
         'moveZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
+        'moveYaw'; 121 - var(turnAngle);
+        'movePitch'; 4;
         'moveRoll'; -5 * var(turnSin)
     ]
-    Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 4
-    Entity.displayRotations *helicopter 90 - var(turnAngle); 0; *moveRoll; 'set'
+    Entity.tp *helicopter *moveX; *moveY; *moveZ; *moveYaw; 0
+    Entity.displayRotations *helicopter 90; *movePitch; *moveRoll; 'set'
 } {
     # После полукруга продолжаем по касательной с той же скоростью.
     set 'returnDistance' var(turnSpeed) * (var(moveStep) - 63)
@@ -263,8 +265,8 @@ ifelse var(moveStep) <= 63 {
         'moveY'; var(turnStartY);
         'moveZ'; var(turnEndZ) - var(turnHZ) * var(returnDistance)
     ]
-    Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 8
-    Entity.displayRotations *helicopter -90; 0; 0; 'set'
+    Entity.tp *helicopter *moveX; *moveY; *moveZ; -59; 0
+    Entity.displayRotations *helicopter 90; 0; 0; 'set'
 }
 Entity.displayInterpolation *helicopter 0; 1;
 if var(moveStep) >= 223 { jump 'heliReturnEnd' }

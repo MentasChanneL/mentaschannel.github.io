@@ -151,7 +151,7 @@ setVars [
     'flightX'; 326.5 + (239.5 - 326.5) * var(flightProgress);
     'flightY'; 160.5 + (144.5 - 160.5) * var(flightProgress);
     'flightZ'; -343.5 + (-395.5 + 343.5) * var(flightProgress);
-    'flightPitch'; 12 * (1 - var(flightProgress))
+    'flightPitch'; 20 * (1 - var(flightProgress))
 ]
 Entity.tp *helicopter *flightX; *flightY; *flightZ; 121; 0
 Entity.displayRotations *helicopter 90; *flightPitch; 0; 'set'
@@ -162,8 +162,17 @@ wait 1
 jump 'heliApproach'
 
 # ЗАВИСАНИЕ: выраженное, но плавное покачивание по высоте и небольшой наклон корпуса.
-setGlobal 'HELICOPTER_ARRIVED' 1
 @heliArrived
+setGlobal 'HELICOPTER_ARRIVED' 1
+World.sound 'shiver:radio.go1' 5; 1; 239; 143; -396;
+run 'maps/common/obj/new_goal' '*' [
+    [1; 1; 'Evacuation point'; 239.5; 134.5; -395.5];
+    [];
+    [0; 'bla bla bla evacuate'; 1];
+    ['Военные прибыли! Пошли!']
+]
+setGlobal 'HELICOPTER_ARRIVED' 0
+Entity.remove 'global(MAP_HINT)'
 set 'hoverStep' 0
 
 parallel '*' [] {
@@ -176,7 +185,6 @@ parallel '*' [] {
 }
 
 @heliGather
-setGlobal 'HELICOPTER_ARRIVED' 0
 set 'hoverPhase' var(hoverStep) * 6
 setVars [
     'hoverX'; 239.5 + 0.10 * sin(var(hoverPhase) * 0.7);
@@ -188,6 +196,14 @@ setVars [
 Entity.tp *helicopter *hoverX; *hoverY; *hoverZ; 121; 0
 Entity.displayRotations *helicopter 90; *hoverPitch; *hoverRoll; 'set'
 Entity.displayInterpolation *helicopter 0; 1;
+
+if var(hoverStep) == 200 {
+    World.sound 'shiver:radio.go2' 5; 1; 239; 143; -396;
+}
+
+if var(hoverStep) == 400 {
+    World.sound 'shiver:radio.go3' 5; 1; 239; 143; -396;
+}
 
 # Проверка сбора каждые 10 тиков.
 if var(hoverStep) % 10 == 0 {
@@ -212,11 +228,12 @@ if var(hoverStep) % 10 == 0 {
     }
 }
 # Лимит ожидания эвакуации: 25 секунд (500 тиков).
-if var(hoverStep) >= 500 {
+if var(hoverStep) >= 600 {
     run 'maps/map4/_lose' '*' []
     jump 'heliGathered'
 }
 set 'hoverStep' var(hoverStep) + 1
+Shiver.setBossbarTitle 'Evacuation math(round((600 - var(hoverStep)) / 20), 1)'
 wait 1
 jump 'heliGather'
 

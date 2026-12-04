@@ -243,6 +243,7 @@ set 'moveStep' 1
 @heliDeparture
 ifelse var(moveStep) <= 45 {
     # Разгон на первых 10 тиках, затем постоянная скорость.
+    set 'turnAngle' var(moveStep) <= 10 ? (0.225 * pow(var(moveStep), 2)) : (22.5 + 4.5 * (var(moveStep) - 10))
     setVars [
         'turnSin'; sin(var(turnAngle));
         'turnCos'; cos(var(turnAngle))

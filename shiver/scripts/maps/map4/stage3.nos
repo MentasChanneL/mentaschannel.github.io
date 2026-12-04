@@ -143,12 +143,8 @@ wait 5
 # ПОДЛЁТ: 4.5 секунды. Последние 20 тиков — плавное торможение.
 set 'flightStep' 0
 @heliApproach
-if var(flightStep) < 70 {
-    set 'flightProgress' var(flightStep) / 90
-} else {
-    set 'flightBrakeT' (var(flightStep) - 70) / 20
-    set 'flightProgress' 70 / 90 + 20 / 90 * (2 * var(flightBrakeT) - pow(var(flightBrakeT), 2))
-}
+set 'flightT' var(flightStep) / 100
+set 'flightProgress' 3 * pow(var(flightT), 2) - 2 * pow(var(flightT), 3)
 setVars [
     'flightX'; 326.5 + (239.5 - 326.5) * var(flightProgress);
     'flightY'; 160.5 + (144.5 - 160.5) * var(flightProgress);
@@ -158,7 +154,7 @@ setVars [
 Entity.tp *helicopter *flightX; *flightY; *flightZ; 121; *flightPitch
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
 Entity.displayInterpolation *helicopter 0; 1;
-if var(flightStep) >= 90 { jump 'heliArrived' }
+if var(flightStep) >= 100 { jump 'heliArrived' }
 set 'flightStep' var(flightStep) + 1
 wait 1
 jump 'heliApproach'

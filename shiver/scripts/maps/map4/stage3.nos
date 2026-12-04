@@ -217,7 +217,9 @@ setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
 setVars [
     'turnStartX'; var(hoverX);
     'turnStartY'; var(hoverY);
-    'turnStartZ'; var(hoverZ)
+    'turnStartZ'; var(hoverZ);
+    'turnStartPitch'; var(hoverPitch);
+    'turnStartRoll'; var(hoverRoll)
 ]
 
 # ПОЛУКРУГОВОЙ РАЗВОРОТ.
@@ -228,52 +230,59 @@ set 'turnHX' (239.5 - 326.5) / var(turnDirectionLength)
 set 'turnHZ' (-395.5 + 343.5) / var(turnDirectionLength)
 set 'turnQX' var(turnHZ) * -1
 set 'turnQZ' var(turnHX)
-set 'turnRadius' 12
+set 'turnRadius' 8
 set 'turnCenterX' var(turnStartX) - var(turnRadius) * var(turnQX)
 set 'turnCenterZ' var(turnStartZ) - var(turnRadius) * var(turnQZ)
 set 'turnEndX' var(turnStartX) - 2 * var(turnRadius) * var(turnQX)
 set 'turnEndZ' var(turnStartZ) - 2 * var(turnRadius) * var(turnQZ)
-set 'turnSpeed' 2 * var(turnRadius) * sin(1.5)
+set 'turnSpeed' 2 * var(turnRadius) * sin(2.25)
 
 set 'moveStep' 1
 @heliDeparture
-ifelse var(moveStep) <= 63 {
-    ifelse var(moveStep) <= 6 {
-        set 'turnAngle' 0.25 * pow(var(moveStep), 2)
+ifelse var(moveStep) <= 45 {
+    # Разгон на первых 10 тиках, затем постоянная скорость.
+    ifelse var(moveStep) <= 10 {
+        set 'turnAngle' 0.225 * pow(var(moveStep), 2)
     } {
-        set 'turnAngle' 9 + 3 * (var(moveStep) - 6)
+        set 'turnAngle' 22.5 + 4.5 * (var(moveStep) - 10)
     }
     setVars [
         'turnSin'; sin(var(turnAngle));
         'turnCos'; cos(var(turnAngle))
     ]
-    ifelse var(turnAngle) > 150 {
-        set 'movePitch' 4 * (180 - var(turnAngle)) / 30
+    ifelse var(moveStep) < 10 {
+        set 'turnBlendT' var(moveStep) / 10
     } {
-        set 'movePitch' 4
+        set 'turnBlendT' 1
+    }
+    set 'turnBlend' 3 * pow(var(turnBlendT), 2) - 2 * pow(var(turnBlendT), 3)
+    ifelse var(turnAngle) > 150 {
+        set 'turnTargetPitch' 4 * (180 - var(turnAngle)) / 30
+    } {
+        set 'turnTargetPitch' 4
     }
     setVars [
         'moveX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
-        'moveY'; var(turnStartY);
+        'moveY'; var(turnStartY) + (144.5 - var(turnStartY)) * var(turnBlend);
         'moveZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
         'moveYaw'; 121 - var(turnAngle);
-        'moveRoll'; -5 * var(turnSin)
+        'movePitch'; var(turnStartPitch) * (1 - var(turnBlend)) + var(turnTargetPitch) * var(turnBlend);
+        'moveRoll'; var(turnStartRoll) * (1 - var(turnBlend)) - 16 * var(turnSin) * var(turnBlend)
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; *moveYaw; 0
     Entity.displayRotations *helicopter 90; *movePitch; *moveRoll; 'set'
     Entity.displayInterpolation *helicopter 0; 1;
 } {
-    # После полукруга продолжаем по касательной без повторной записи display rotation.
-    # Pitch уже плавно сведён к 0 в последних градусах дуги.
-    set 'returnDistance' var(turnSpeed) * (var(moveStep) - 63)
+    # После полукруга продолжаем по касательной с той же скоростью.
+    set 'returnDistance' var(turnSpeed) * (var(moveStep) - 45)
     setVars [
         'moveX'; var(turnEndX) - var(turnHX) * var(returnDistance);
-        'moveY'; var(turnStartY);
+        'moveY'; 144.5;
         'moveZ'; var(turnEndZ) - var(turnHZ) * var(returnDistance)
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; -59; 0
 }
-if var(moveStep) >= 223 { jump 'heliReturnEnd' }
+
 set 'moveStep' var(moveStep) + 1
 wait 1
 jump 'heliDeparture'

@@ -247,18 +247,24 @@ ifelse var(moveStep) <= 63 {
         'turnSin'; sin(var(turnAngle));
         'turnCos'; cos(var(turnAngle))
     ]
+    ifelse var(turnAngle) > 150 {
+        set 'movePitch' 4 * (180 - var(turnAngle)) / 30
+    } {
+        set 'movePitch' 4
+    }
     setVars [
         'moveX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
         'moveY'; var(turnStartY);
         'moveZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
         'moveYaw'; 121 - var(turnAngle);
-        'movePitch'; 4;
         'moveRoll'; -5 * var(turnSin)
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; *moveYaw; 0
     Entity.displayRotations *helicopter 90; *movePitch; *moveRoll; 'set'
+    Entity.displayInterpolation *helicopter 0; 1;
 } {
-    # После полукруга продолжаем по касательной с той же скоростью.
+    # После полукруга продолжаем по касательной без повторной записи display rotation.
+    # Pitch уже плавно сведён к 0 в последних градусах дуги.
     set 'returnDistance' var(turnSpeed) * (var(moveStep) - 63)
     setVars [
         'moveX'; var(turnEndX) - var(turnHX) * var(returnDistance);
@@ -266,9 +272,7 @@ ifelse var(moveStep) <= 63 {
         'moveZ'; var(turnEndZ) - var(turnHZ) * var(returnDistance)
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; -59; 0
-    Entity.displayRotations *helicopter 90; 0; 0; 'set'
 }
-Entity.displayInterpolation *helicopter 0; 1;
 if var(moveStep) >= 223 { jump 'heliReturnEnd' }
 set 'moveStep' var(moveStep) + 1
 wait 1

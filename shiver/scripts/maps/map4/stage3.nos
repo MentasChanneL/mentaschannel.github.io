@@ -243,51 +243,33 @@ set 'moveStep' 1
 @heliDeparture
 ifelse var(moveStep) <= 45 {
     # Разгон на первых 10 тиках, затем постоянная скорость.
-    ifelse var(moveStep) <= 10 {
-        set 'turnAngle' 0.225 * pow(var(moveStep), 2)
-    } {
-        set 'turnAngle' 22.5 + 4.5 * (var(moveStep) - 10)
-    }
     setVars [
         'turnSin'; sin(var(turnAngle));
         'turnCos'; cos(var(turnAngle))
     ]
-    ifelse var(moveStep) < 10 {
-        set 'turnBlendT' var(moveStep) / 10
-    } {
-        set 'turnBlendT' 1
-    }
+    set 'turnBlendT' var(moveStep) < 10 ? (var(moveStep) / 10) : (1)
     set 'turnBlend' 3 * pow(var(turnBlendT), 2) - 2 * pow(var(turnBlendT), 3)
-    ifelse var(turnAngle) > 150 {
-        set 'turnTargetPitch' 4 * (180 - var(turnAngle)) / 30
-    } {
-        set 'turnTargetPitch' 4
-    }
+    set 'turnTargetPitch' var(turnAngle) > 150 ? (4 * (180 - var(turnAngle)) / 30) : (4)
     setVars [
         'moveX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
         'moveY'; var(turnStartY) + (144.5 - var(turnStartY)) * var(turnBlend);
         'moveZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
-        'moveYaw'; 121 - var(turnAngle);
         'movePitch'; var(turnStartPitch) * (1 - var(turnBlend)) + var(turnTargetPitch) * var(turnBlend);
         'moveRoll'; var(turnStartRoll) * (1 - var(turnBlend)) - 24 * var(turnSin) * var(turnBlend)
     ]
-    Entity.tp *helicopter *moveX; *moveY; *moveZ; *moveYaw; 0
-    Entity.displayRotations *helicopter 90; *movePitch; *moveRoll; 'set'
+    Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 0
+    Entity.displayRotations *helicopter 90 - var(turnAngle); *movePitch; *moveRoll; 'set'
     Entity.displayInterpolation *helicopter 0; 1;
 } {
     # После полукруга плавно разгоняемся ещё на 50% за первые 10 тиков.
     set 'returnStep' var(moveStep) - 45
-    ifelse var(returnStep) <= 10 {
-        set 'returnDistance' var(turnSpeed) * (var(returnStep) + 0.05 * var(returnStep) * (var(returnStep) + 1) / 2)
-    } {
-        set 'returnDistance' var(turnSpeed) * (1.5 * var(returnStep) - 2.25)
-    }
+    set 'returnDistance' var(returnStep) <= 10 ? (var(turnSpeed) * (var(returnStep) + 0.05 * var(returnStep) * (var(returnStep) + 1) / 2)) : (var(turnSpeed) * (1.5 * var(returnStep) - 2.25))
     setVars [
         'moveX'; var(turnEndX) - var(turnHX) * var(returnDistance);
         'moveY'; 144.5;
         'moveZ'; var(turnEndZ) - var(turnHZ) * var(returnDistance)
     ]
-    Entity.tp *helicopter *moveX; *moveY; *moveZ; -59; 0
+    Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 0
 }
 if var(moveStep) >= 205 { jump 'heliReturnEnd' }
 

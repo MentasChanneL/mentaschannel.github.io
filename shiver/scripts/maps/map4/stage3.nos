@@ -237,10 +237,10 @@ set 'turnSpeed' 2 * var(turnRadius) * sin(1.5)
 
 set 'moveStep' 1
 @heliDeparture
-if var(moveStep) <= 63 {
-    if var(moveStep) <= 6 {
+ifelse var(moveStep) <= 63 {
+    ifelse var(moveStep) <= 6 {
         set 'turnAngle' 0.25 * pow(var(moveStep), 2)
-    } else {
+    } {
         set 'turnAngle' 9 + 3 * (var(moveStep) - 6)
     }
     setVars [
@@ -255,7 +255,7 @@ if var(moveStep) <= 63 {
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 4
     Entity.displayRotations *helicopter 90 - var(turnAngle); 0; *moveRoll; 'set'
-} else {
+} {
     # После полукруга продолжаем по касательной с той же скоростью.
     set 'returnDistance' var(turnSpeed) * (var(moveStep) - 63)
     setVars [

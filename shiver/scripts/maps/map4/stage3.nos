@@ -138,7 +138,18 @@ Entity.spawnItemDisplay 'helicopter' 326.5; 160.5; -343.5; 121; 0; 'global(EMPTY
 Entity.displaySetScale *helicopter 6.4; 6.4; 6.4; 'set'
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
 Entity.displayTeleportDuration *helicopter 1
-Entity.itemDisplaySetItem *helicopter 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMDcxLjBmXX19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2hvcnNlX2FybW9yIn0='
+Entity.itemDisplaySetItem *helicopter 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMDcxLjBmXX19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2FybW9yIn0='
+
+setGlobal 'MAP4_HELI_SOUND_ACTIVE' 1
+parallel '*' [*helicopter] {
+    @heliSound
+    if !global(MAP4_HELI_SOUND_ACTIVE) { jump 'heliSoundEnd' }
+    Entity.getPos *arg.0 'heliSoundPos'
+    World.sound 'shiver:ambience.map1heli' 16; 1.1; var(heliSoundPos.x); var(heliSoundPos.y); var(heliSoundPos.z);
+    wait 100
+    jump 'heliSound'
+    @heliSoundEnd pass
+}
 
 wait 5
 
@@ -174,6 +185,7 @@ run 'maps/common/obj/new_goal' '*' [
 setGlobal 'HELICOPTER_ARRIVED' 0
 Entity.remove 'global(MAP_HINT)'
 set 'hoverStep' 0
+setGlobal 'MAP4_HELI_MARKER_ACTIVE' 1
 
 parallel '*' [] {
     @heliMarker
@@ -216,9 +228,10 @@ if var(hoverStep) % 10 == 0 {
         Entity.getPos *player 'heliPlayerPos'
         setVars [
             'heliDx'; var(heliPlayerPos.x) - 239.5;
+            'heliDy'; var(heliPlayerPos.y) - 134.5;
             'heliDz'; var(heliPlayerPos.z) + 395.5
         ]
-        if pow(var(heliDx), 2) + pow(var(heliDz), 2) <= 9 && var(heliPlayerPos.y) >= 132.5 && var(heliPlayerPos.y) <= 137.5 {
+        if pow(var(heliDx), 2) + pow(var(heliDy), 2) + pow(var(heliDz), 2) <= 16 {
             set 'heliReadyCount' var(heliReadyCount) + 1
         }
     }
@@ -227,9 +240,27 @@ if var(hoverStep) % 10 == 0 {
         jump 'heliGathered'
     }
 }
-# Лимит ожидания эвакуации: 25 секунд (500 тиков).
+# По окончании времени спасаем тех, кто действительно находится внутри сферы радиусом 4.
 if var(hoverStep) >= 600 {
-    run 'maps/map4/_lose' '*' []
+    Shiver.getPlayers 'heliPlayers'
+    set 'heliSavedCount' 0
+    forEach '*' 'player' 'heliPlayers' {
+        Entity.getPos *player 'heliPlayerPos'
+        setVars [
+            'heliDx'; var(heliPlayerPos.x) - 239.5;
+            'heliDy'; var(heliPlayerPos.y) - 134.5;
+            'heliDz'; var(heliPlayerPos.z) + 395.5
+        ]
+        ifelse pow(var(heliDx), 2) + pow(var(heliDy), 2) + pow(var(heliDz), 2) <= 16 {
+            set 'heliSavedCount' var(heliSavedCount) + 1
+        } {
+            Shiver.callDeath *player 0
+        }
+    }
+    wait 1
+    if var(heliSavedCount) > 0 {
+        run 'maps/map4/victory' '*' []
+    }
     jump 'heliGathered'
 }
 set 'hoverStep' var(hoverStep) + 1
@@ -239,6 +270,8 @@ jump 'heliGather'
 
 # Все игроки собрались.
 @heliGathered
+setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
+Shiver.setBossbarTitle ''
 setVars [
     'turnStartX'; var(hoverX);
     'turnStartY'; var(hoverY);
@@ -302,4 +335,7 @@ set 'moveStep' var(moveStep) + 1
 wait 1
 jump 'heliDeparture'
 
-@heliReturnEnd pass
+@heliReturnEnd
+setGlobal 'MAP4_HELI_SOUND_ACTIVE' 0
+World.stopSound 'shiver:ambience.map1heli'
+pass

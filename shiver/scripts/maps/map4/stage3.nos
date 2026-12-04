@@ -5,7 +5,9 @@ World.sound 'shiver:ambience.vent_open3' 2; 0.5; 239; 134; -376;
 Shiver.clearZombieSpawn
 parallel '*' [] {
     @tick
+    if global(HELICOPTER_ARRIVED) { jump 'skip' }
     World.particle 239.5; 132; -395.5; '{"type": "campfire_signal_smoke", "count": 3, "spread": {"first": 10, "second": 2}, "motion": {"x": -0.07, "y": 0.1, "z": -0.07}}'
+    @skip
     wait 1
     jump 'tick'
 }
@@ -160,10 +162,10 @@ wait 1
 jump 'heliApproach'
 
 # ЗАВИСАНИЕ: выраженное, но плавное покачивание по высоте и небольшой наклон корпуса.
+setGlobal 'HELICOPTER_ARRIVED' 1
 @heliArrived
 set 'hoverStep' 0
 
-setGlobal 'MAP4_HELI_MARKER_ACTIVE' 1
 parallel '*' [] {
     @heliMarker
     if !global(MAP4_HELI_MARKER_ACTIVE) { jump 'heliMarkerReturn' }
@@ -174,6 +176,7 @@ parallel '*' [] {
 }
 
 @heliGather
+setGlobal 'HELICOPTER_ARRIVED' 0
 set 'hoverPhase' var(hoverStep) * 6
 setVars [
     'hoverX'; 239.5 + 0.10 * sin(var(hoverPhase) * 0.7);
@@ -204,18 +207,21 @@ if var(hoverStep) % 10 == 0 {
         }
     }
     if var(heliPlayerCount) > 0 && var(heliReadyCount) >= var(heliPlayerCount) {
+        run 'maps/map4/victory' '*' []
         jump 'heliGathered'
     }
 }
 # Лимит ожидания эвакуации: 25 секунд (500 тиков).
-if var(hoverStep) >= 500 { jump 'heliGathered' }
+if var(hoverStep) >= 500 {
+    run 'maps/map4/_lose' '*' []
+    jump 'heliGathered'
+}
 set 'hoverStep' var(hoverStep) + 1
 wait 1
 jump 'heliGather'
 
 # Все игроки собрались.
 @heliGathered
-setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
 setVars [
     'turnStartX'; var(hoverX);
     'turnStartY'; var(hoverY);

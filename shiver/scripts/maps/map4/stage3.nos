@@ -196,8 +196,7 @@ forEach '*' 'player' 'heliPlayers' {
         'heliDx'; var(heliPlayerPos.x) - 239.5;
         'heliDz'; var(heliPlayerPos.z) + 395.5
     ]
-    if pow(var(heliDx), 2) + pow(var(heliDz), 2) <= 9 &&
-       var(heliPlayerPos.y) >= 132.5 && var(heliPlayerPos.y) <= 137.5 {
+    if pow(var(heliDx), 2) + pow(var(heliDz), 2) <= 9 && var(heliPlayerPos.y) >= 132.5 && var(heliPlayerPos.y) <= 137.5 {
         set 'heliReadyCount' var(heliReadyCount) + 1
     }
 }

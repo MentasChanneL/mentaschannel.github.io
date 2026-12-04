@@ -9,10 +9,14 @@ parallel '*' [] {
     wait 1
     jump 'tick'
 }
-message 'TODO SMART TELEPORT'
 Shiver.getPlayers 'players'
 forEach '*' 'player' 'players' {
-    Entity.tp *player 239.5; 135.5; -375.5; -180; 0;
+    Entity.getPos *player 'pos'
+    setVars [
+        'dx'; var(pos.x) - 219.5;
+        'dz'; var(pos.z) + 359.5
+    ]
+    Entity.tp *player 236.5 + var(dz); 135; -373.5 - var(dx); 180; *pos.pitch
 }
 
 Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 189; 128; -446; 289; 38; -321; [] {

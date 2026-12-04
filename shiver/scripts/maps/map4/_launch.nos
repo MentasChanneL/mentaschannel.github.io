@@ -8,7 +8,7 @@ setGlobal 'LOOT_CHANCE' 0.7
 setGlobal 'PREPARE_TIME' 100
 setGlobal 'TICK_HANDLER' 'maps/map4/start'
 World.time 10000
-runInLine 'maps/common/launch' [['street.'; 'water.fire'; 'pool.'; 'final.lamp'; 'hotel_vhod.']]
+runInLine 'maps/common/launch' [['street.'; 'water.fire'; 'pool.'; 'final.'; 'hotel_vhod.']]
 Shiver.music 'shiver:music.theme1' 1; 0.75;
 loadScript 'maps/common/util/spawn_props'
 loadScript 'maps/map4/start'

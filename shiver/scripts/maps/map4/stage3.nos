@@ -337,5 +337,4 @@ jump 'heliDeparture'
 
 @heliReturnEnd
 setGlobal 'MAP4_HELI_SOUND_ACTIVE' 0
-World.stopSound 'shiver:ambience.map1heli'
 pass

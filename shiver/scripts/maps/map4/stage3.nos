@@ -128,51 +128,39 @@ Shiver.setProgressBar var(timer) / var(maxTimer); *timer;
 wait 20
 if *timer { jump 'timer2' }
 
-
-
 # Спасательный вертолёт
-# Подлёт, зависание, ожидание игроков и обратный вылет
+# Плавный подлёт, неподвижное зависание, круговой разворот и обратный вылет
 
-# Модель взята из maps/map1/victory
+# Модель из maps/map1/victory
 Entity.spawnItemDisplay 'helicopter' 326.5; 160.5; -343.5; 121; 0; 'global(EMPTY_ITEMSTACK)'
 Entity.displaySetScale *helicopter 8; 8; 8; 'set'
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
-Entity.displayTeleportDuration *helicopter 2
+Entity.displayTeleportDuration *helicopter 1
 Entity.itemDisplaySetItem *helicopter 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6Y3VzdG9tX21vZGVsX2RhdGEiOntmbG9hdHM6WzEwMDcxLjBmXX19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpsZWF0aGVyX2hvcnNlX2FybW9yIn0='
 
-wait 10
+wait 5
 
-# Плавный подлёт: разгон, полёт и торможение
+# Подлёт: 100 обновлений, строго по одному тику
 set 'flightStep' 0
 @heliApproach
-set 'flightT' var(flightStep) / 50
-set 'flightEase' var(flightT) * var(flightT) * (3 - 2 * var(flightT))
+set 'flightT' var(flightStep) / 100
+set 'flightEase' 3 * pow(var(flightT), 2) - 2 * pow(var(flightT), 3)
 World.locToLoc 326.5; 160.5; -343.5; 239.5; 144.5; -395.5; 'flightPos' var(flightEase)
 setVars [
-    'flightPitch'; 8 - 18 * var(flightEase);
-    'flightBob'; 0.12 * sin(var(flightT) * 360)
+    'flightBob'; 0.25 * sin(var(flightT) * 180);
+    'flightPitch'; 7 * (1 - var(flightEase)) - 4 * sin(var(flightT) * 180)
 ]
 Entity.tp *helicopter var(flightPos.x); var(flightPos.y) + var(flightBob); var(flightPos.z); 121; *flightPitch
-if var(flightStep) >= 50 { jump 'heliArrival' }
+if var(flightStep) >= 100 { jump 'heliArrived' }
 set 'flightStep' var(flightStep) + 1
-wait 2
+wait 1
 jump 'heliApproach'
 
-# Торможение и затухающая раскачка корпуса
-@heliArrival
-Entity.displayTeleportDuration *helicopter 6
-Entity.tp *helicopter 239.5; 144.5; -395.5; 121; -10
-wait 7
-Entity.tp *helicopter 239.5; 145.2; -395.5; 121; 6
-wait 6
-Entity.tp *helicopter 239.5; 144.8; -395.5; 121; -4
-wait 5
-Entity.tp *helicopter 239.5; 145; -395.5; 121; 2
-wait 4
+# Точная точка зависания. Дальше вертолёт не двигается до сбора игроков.
+@heliArrived
 Entity.tp *helicopter 239.5; 144.5; -395.5; 121; 0
-Entity.displayTeleportDuration *helicopter 2
 
-# Маркер места сбора (пока частицы только в центре)
+# Маркер сбора: пока одна частица в центре будущего круга радиусом 3
 setGlobal 'MAP4_HELI_MARKER_ACTIVE' 1
 parallel '*' [] {
     @heliMarker
@@ -201,62 +189,71 @@ forEach '*' 'player' 'heliPlayers' {
     }
 }
 if var(heliPlayerCount) <= 0 {
-    wait 20
+    wait 10
     jump 'heliGather'
 }
 if var(heliReadyCount) < var(heliPlayerCount) {
     wait 10
     jump 'heliGather'
 }
-
 setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
 
-# Эффектный разворот на 180 градусов с креном и набором высоты
+# Круговой разворот по горизонтальной полуокружности радиусом 5 блоков
+# Начальное направление вычисляется по траектории подлёта.
+set 'turnDirectionLength' sqrt(pow(239.5 - 326.5, 2) + pow(-395.5 + 343.5, 2))
+set 'turnHX' (239.5 - 326.5) / var(turnDirectionLength)
+set 'turnHZ' (-395.5 + 343.5) / var(turnDirectionLength)
+set 'turnQX' var(turnHZ) * -1
+set 'turnQZ' var(turnHX)
+set 'turnRadius' 5
+set 'turnCenterX' 239.5 - var(turnRadius) * var(turnQX)
+set 'turnCenterZ' -395.5 - var(turnRadius) * var(turnQZ)
+
 Entity.displayTeleportDuration *helicopter 1
 set 'turnStep' 0
 @heliSpin
-set 'turnT' var(turnStep) / 40
-set 'turnEase' var(turnT) * var(turnT) * (3 - 2 * var(turnT))
+set 'turnT' var(turnStep) / 60
+set 'turnAngle' 180 * var(turnT)
+set 'turnSin' sin(var(turnAngle))
+set 'turnCos' cos(var(turnAngle))
 setVars [
-    'turnYaw'; 121 + 180 * var(turnEase);
-    'turnBank'; 50 * sin(var(turnT) * 180);
-    'turnLift'; 1.5 * sin(var(turnT) * 180)
+    'turnX'; var(turnCenterX) + var(turnRadius) * (var(turnQX) * var(turnCos) + var(turnHX) * var(turnSin));
+    'turnZ'; var(turnCenterZ) + var(turnRadius) * (var(turnQZ) * var(turnCos) + var(turnHZ) * var(turnSin));
+    'turnY'; 144.5 + 1.2 * var(turnSin);
+    'turnYaw'; 121 - var(turnAngle);
+    'turnBank'; 32 * var(turnSin);
+    'turnPitch'; -3 * var(turnSin)
 ]
 Entity.displayRotations *helicopter 90; 0; *turnBank; 'set'
-Entity.tp *helicopter 239.5; 144.5 + var(turnLift); -395.5; *turnYaw; 0
-if var(turnStep) >= 40 { jump 'heliSpinEnd' }
+Entity.displayInterpolation *helicopter 0; 1
+Entity.tp *helicopter *turnX; *turnY; *turnZ; *turnYaw; *turnPitch
+if var(turnStep) >= 60 { jump 'heliSpinEnd' }
 set 'turnStep' var(turnStep) + 1
 wait 1
 jump 'heliSpin'
 
 @heliSpinEnd
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
-Entity.tp *helicopter 239.5; 144.5; -395.5; 301; 0
-Entity.displayTeleportDuration *helicopter 2
+Entity.displayInterpolation *helicopter 0; 1
+Entity.tp *helicopter 234.3716; 144.5; -386.9152; -59; 0
+Entity.displayTeleportDuration *helicopter 1
 
-# Обратный полёт к исходной точке
+# Обратный полёт: также 100 обновлений по одному тику
 set 'flightStep' 0
 @heliReturn
-set 'flightT' var(flightStep) / 50
-set 'flightEase' var(flightT) * var(flightT) * (3 - 2 * var(flightT))
-World.locToLoc 239.5; 144.5; -395.5; 326.5; 160.5; -343.5; 'flightPos' var(flightEase)
+set 'flightT' var(flightStep) / 100
+set 'flightEase' 3 * pow(var(flightT), 2) - 2 * pow(var(flightT), 3)
+World.locToLoc 234.3716; 144.5; -386.9152; 326.5; 160.5; -343.5; 'flightPos' var(flightEase)
 setVars [
-    'flightPitch'; 8 - 14 * var(flightEase);
-    'flightBob'; 0.12 * sin(var(flightT) * 360)
+    'flightBob'; 0.2 * sin(var(flightT) * 180);
+    'flightPitch'; -6 * (1 - var(flightEase))
 ]
-Entity.tp *helicopter var(flightPos.x); var(flightPos.y) + var(flightBob); var(flightPos.z); 301; *flightPitch
-if var(flightStep) >= 50 { jump 'heliReturnEnd' }
+Entity.tp *helicopter var(flightPos.x); var(flightPos.y) + var(flightBob); var(flightPos.z); -64.8; *flightPitch
+if var(flightStep) >= 100 { jump 'heliReturnEnd' }
 set 'flightStep' var(flightStep) + 1
-wait 2
+wait 1
 jump 'heliReturn'
 
-# Мягкое торможение в исходной точке
+# Мягкое торможение в начальной точке
 @heliReturnEnd
-Entity.displayTeleportDuration *helicopter 6
-Entity.tp *helicopter 326.5; 160.5; -343.5; 301; -6
-wait 7
-Entity.tp *helicopter 326.5; 161; -343.5; 301; 3
-wait 6
-Entity.tp *helicopter 326.5; 160.7; -343.5; 301; -1
-wait 5
-Entity.tp *helicopter 326.5; 160.5; -343.5; 301; 0
+Entity.tp *helicopter 326.5; 160.5; -343.5; -64.8; 0

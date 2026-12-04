@@ -282,6 +282,7 @@ ifelse var(moveStep) <= 45 {
     ]
     Entity.tp *helicopter *moveX; *moveY; *moveZ; -59; 0
 }
+if var(moveStep) >= 205 { jump 'heliReturnEnd' }
 
 set 'moveStep' var(moveStep) + 1
 wait 1

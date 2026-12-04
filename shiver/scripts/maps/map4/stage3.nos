@@ -239,6 +239,11 @@ set 'turnEndX' var(turnStartX) - 2 * var(turnRadius) * var(turnQX)
 set 'turnEndZ' var(turnStartZ) - 2 * var(turnRadius) * var(turnQZ)
 set 'turnSpeed' 2 * var(turnRadius) * sin(2.25)
 
+setVars [
+    'turnLastAngle'; 0;
+    'turnLastPitch'; var(turnStartPitch);
+    'turnLastRoll'; var(turnStartRoll)
+]
 set 'moveStep' 1
 @heliDeparture
 ifelse var(moveStep) <= 45 {
@@ -258,8 +263,15 @@ ifelse var(moveStep) <= 45 {
         'movePitch'; var(turnStartPitch) * (1 - var(turnBlend)) + var(turnTargetPitch) * var(turnBlend);
         'moveRoll'; var(turnStartRoll) * (1 - var(turnBlend)) - 24 * var(turnSin) * var(turnBlend)
     ]
+    # Добавляем только изменение углов за текущий тик в мировых осях.
+    # Так yaw разворачивает курс, не перекидывая модель вокруг собственной продольной оси.
     Entity.tp *helicopter *moveX; *moveY; *moveZ; 121; 0
-    Entity.displayRotations *helicopter 90 - var(turnAngle); *movePitch; *moveRoll; 'set'
+    Entity.displayRotations *helicopter var(turnLastAngle) - var(turnAngle); var(movePitch) - var(turnLastPitch); var(moveRoll) - var(turnLastRoll); 'add'
+    setVars [
+        'turnLastAngle'; var(turnAngle);
+        'turnLastPitch'; var(movePitch);
+        'turnLastRoll'; var(moveRoll)
+    ]
     Entity.displayInterpolation *helicopter 0; 1;
 } {
     # После полукруга плавно разгоняемся ещё на 50% за первые 10 тиков.

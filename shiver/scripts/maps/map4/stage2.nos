@@ -360,7 +360,7 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
             ['Ну наконецто! Вот и лифт на крышу!'; 'Возможно он работает и возможно даже не рухнет?']
         ]
         Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 2; 223; 70; -360; 219; 72; -354; [] {
-            if len(targets) < global(SURVIVORS_COUNT) { jump 'display' }
+            if len(targets) < global(SURVIVORS_COUNT) { jump 'return' }
             Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 0; 0; 0; 0; 0; 0; 0; [] { pass }
             Entity.remove 'global(MAP_HINT)'
             World.setBlocks 1; 'barrier' 224; 70; -356; 224; 72; -358;

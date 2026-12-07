@@ -8,6 +8,13 @@ setGlobal 'LOOT_CHANCE' 0.7
 setGlobal 'PREPARE_TIME' 100
 setGlobal 'TICK_HANDLER' 'maps/map4/start'
 World.time 10000
+parallel '*' [] {
+    set 'timer' $time + 300
+    @tick
+    World.particle 239.5; 132; -395.5; '{"type": "campfire_signal_smoke", "count": 3, "spread": {"first": 10, "second": 2}, "motion": {"x": -0.07, "y": 0.1, "z": -0.07}}'
+    wait 1
+    if var(timer) > $time { jump 'tick' }
+}
 runInLine 'maps/common/launch' [['street.'; 'water.fire'; 'pool.'; 'final.'; 'hotel_vhod.']]
 Shiver.music 'shiver:music.theme1' 1; 0.75;
 loadScript 'maps/common/util/spawn_props'

@@ -28,9 +28,9 @@ Shiver.spawnTrigger 'Ykiller' 'global(TEAM_SURVIVORS)' 2; 189; 128; -446; 289; 3
 }
 
 run 'maps/common/obj/new_goal' '*' [
-    [1; 1; 'Turn on power'; 249.5; 136.5; -385.5];
-    [1; 'Turn on power'];
-    [1; 'bla bla bla turn on power'; 1];
+    [1; 1; '<tr:shiver.message.map4.roof_turn_on_power>'; 249.5; 136.5; -385.5];
+    [1; '<tr:shiver.message.map4.roof_turn_on_power>'];
+    [1; '<tr:shiver.message.map4.roof_turn_on_power_goal>'; 1];
     ['Неужели мы у радиовышки?'; 'Нужно найти питание, возможно оно еще не сдохло.']
 ]
 
@@ -41,9 +41,9 @@ Shiver.addClickableBlocks 'task' 'global(TEAM_SURVIVORS)' 1; 249.5; 136.5; -386.
     Entity.displayInterpolation *lever 0; 10;
     World.sound 'shiver:ambience.lever7' 1; 1; *blockX; *blockY; *blockZ
     run 'maps/common/obj/new_goal' '*' [
-        [1; 1; 'Call voeni'; 239.5; 136.5; -363.5];
-        [1; 'Call millitary'];
-        [0; 'bla bla bla call militari'; 1];
+        [1; 1; '<tr:shiver.message.map4.roof_call_help>'; 239.5; 136.5; -363.5];
+        [1; '<tr:shiver.message.map4.roof_call_help>y'];
+        [];
         []
     ]
     parallel '*' [] {
@@ -105,8 +105,8 @@ wait 20
 if global(RADIO) { jump 'wait' }
 run 'maps/common/obj/new_goal' '*' [
     [];
-    [1; 'Survive'];
-    [0; 'bla bla bla 2 min'; 1];
+    [1; '<tr:shiver.message.map4.roof_survive_goal>'];
+    [0; '<tr:shiver.message.map4.roof_survive_goal_m>'; 1];
     []
 ]
 wait 60
@@ -176,9 +176,9 @@ jump 'heliApproach'
 setGlobal 'HELICOPTER_ARRIVED' 1
 World.sound 'shiver:radio.go1' 5; 1; 239; 143; -396;
 run 'maps/common/obj/new_goal' '*' [
-    [1; 1; 'Evacuation point'; 239.5; 134.5; -395.5];
+    [1; 1; '<tr:shiver.message.map4.evacuation_point>'; 239.5; 134.5; -395.5];
     [];
-    [0; 'bla bla bla evacuate'; 1];
+    [0; '<tr:shiver.message.map4.evacuation_goal>'; 1];
     ['Военные прибыли! Пошли!']
 ]
 setGlobal 'HELICOPTER_ARRIVED' 0
@@ -263,7 +263,7 @@ if var(hoverStep) >= 600 {
     jump 'heliGathered'
 }
 set 'hoverStep' var(hoverStep) + 1
-Shiver.setBossbarTitle 'Evacuation math(round((600 - var(hoverStep)) / 20), 1)'
+Shiver.setBossbarTitle '<#EADF67>⚠ <tr:shiver.message.map4.evacuation_timer:"<white>math(round((600 - var(hoverStep)) / 20, 1))"> ⚠'
 wait 1
 jump 'heliGather'
 

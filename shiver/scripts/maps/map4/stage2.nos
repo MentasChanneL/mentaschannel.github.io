@@ -76,10 +76,10 @@ Shiver.spawnTrigger 'trubi.addSpawn1' 'global(TEAM_SURVIVORS)' 0; 198; 42; -322;
 Shiver.spawnTrigger 'bar.hint' 'global(TEAM_SURVIVORS)' 0; 207; 45; -338; 224; 42; -349; [] {
     Shiver.addZombieSpawn 'bar1' 0; 1; 204.5; 45; -335.5; -45; 0;
     run 'maps/common/obj/new_goal' '*' [
-        [1; 1; 'Cut it'; 217; 44; -341.7];
+        [1; 1; '<tr:shiver.message.map4.cut_it>'; 217; 44; -341.7];
         [];
-        [1; 'bla bla bla cut setka'; 1];
-        ['Тупик... Хотя барная стойка закрыта сеткой...'; 'Может её можно чем-то перерезать?'; 'Нужно поискать что-нибудь режущее...']
+        [1; '<tr:shiver.message.map4.cut_goal>'; 1];
+        ['Тупик... Хотя барная стойка закрыта сеткой...'; 'Может её можно чем-то перерезать или рапилить?'; 'Нужно поискать что-нибудь...']
     ]
     wait 20 * 15
     Shiver.ent '*' global(ZOMBIE_LIFETIME); '8' 204.5; 45; -335.5; -45; 0;
@@ -271,9 +271,9 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
     }
     Shiver.spawnTrigger 'waterHint' 'global(TEAM_SURVIVORS)' 0; 234; 63; -383; 239; 71; -392; [] {
         run 'maps/common/obj/new_goal' '*' [
-            [1; 1; 'Water is electric'; 236.5; 64.5; -381.5];
+            [1; 1; '⚡ <tr:shiver.message.map4.danger_water> ⚡'; 236.5; 64.5; -381.5];
             [];
-            [0; 'bla bla bla water is electric'; 1];
+            [0; '<tr:shiver.message.map4.danger_water_goal>'; 1];
             ['Аккуратно! Не касайтесь воды!'; 'Надо найти электрический щиток.']
         ]
         Shiver.addClickableBlocks 'electricLever' 'global(TEAM_SURVIVORS)' 1; 251.5; 64.5; -378.5; 251.5; 64.5; -378.5; [] {
@@ -354,10 +354,10 @@ Shiver.spawnTrigger 'pollSpawn1' 'global(TEAM_SURVIVORS)' 0; 224; 60; -383; 198;
     Shiver.spawnTrigger 'roofElevator' 'global(TEAM_SURVIVORS)' 0; 229; 73; -360; 218; 70; -350; [] {
         World.setBlocks 1; 'air' 224; 70; -356; 224; 72; -358;
         run 'maps/common/obj/new_goal' '*' [
-            [1; 1; 'Elevator on roof'; 221.5; 71.5; -356.5];
+            [1; 1; '<tr:shiver.message.map4.roof_elevator>'; 221.5; 71.5; -356.5];
             [];
-            [0; 'bla bla bla join elevator'; 1];
-            ['Ну наконецто! Вот и лифт на крышу!'; 'Возможно он даже работает?']
+            [0; '<tr:shiver.message.map4.roof_elevator_goal>'; 1];
+            ['Ну наконецто! Вот и лифт на крышу!'; 'Возможно он работает и возможно даже не рухнет?']
         ]
         Shiver.spawnTrigger 'roofElevatorCondition' 'global(TEAM_SURVIVORS)' 2; 223; 70; -360; 219; 72; -354; [] {
             if len(targets) < global(SURVIVORS_COUNT) { jump 'display' }

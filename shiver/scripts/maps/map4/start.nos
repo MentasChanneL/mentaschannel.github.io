@@ -39,7 +39,7 @@ parallel '*' [*timer] {
 setVars [
     'timer'; var(timer) - 1
 ]
-Shiver.setBossbarTitle 'Door open in var(timer) seconds'
+Shiver.setBossbarTitle '<#CECECE><tr:shiver.message.map4.door_open_after:"<white>var(timer)">'
 Shiver.setProgressBar var(timer) / 120; *timer;
 wait 20
 if *timer { jump 'doorTimer' }
@@ -72,9 +72,9 @@ loadScript 'maps/global(MAP)/_explode'
 
 Shiver.spawnTrigger 'kvartirs.hint' 'global(TEAM_SURVIVORS)' 0; 177; 42; -369; 186; 47; -362; [] {
     run 'maps/common/obj/new_goal' '*' [
-        [1; 1; 'Explode it'; 184; 44; -371.7];
-        [1; 'Explode wall'];
-        [1; 'bla bla bla explode wall'; 1];
+        [1; 1; '<tr:shiver.message.map4.explode_it>'; 184; 44; -371.7];
+        [];
+        [1; '<tr:shiver.message.map4.explode_wall_goal>'; 1];
         ['Стена хлипко выглядит...'; 'Взорвём её и сократим путь!']
     ]
     wait 15 * 60
@@ -108,10 +108,15 @@ Shiver.spawnTrigger 'kvartirs.surprize' 'global(TEAM_SURVIVORS)' 0; 160; 55; -32
 Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57; -343; 156; 60; -340; [] {
     loadScript 'maps/common/util/shake_display'
     loadScript 'maps/map4/stage2'
+    ifelse $random < 0.1 {
+        set 'callMessage' '<tr:shiver.message.map4.call_elevator_easter_egg>'
+    } {
+        set 'callMessage' '<tr:shiver.message.map4.call_elevator>'
+    }
     run 'maps/common/obj/new_goal' '*' [
-        [1; 1; 'Call elevator'; 159.5; 58.5; -337.5];
-        [1; 'Call elevator'];
-        [1; 'bla bla bla call elevator'; 1];
+        [1; 1; *callMessage; 159.5; 58.5; -337.5];
+        [];
+        [1; '<tr:shiver.message.map4.call_elevator_goal>'; 1];
         ['Вот и лифт на крышу!'; 'Вызовим его, может он работает...']
     ]
     Shiver.addClickableBlocks 'call_lift' 'global(TEAM_SURVIVORS)' 1; 160.5; 58.5; -337.5; 160.5; 58.5; -337.5; [] {
@@ -135,7 +140,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             'timer'; 60;
             'maxTimer'; 60
         ]
-        Shiver.setBossbarTitle 'Lift is comming...'
+        Shiver.setBossbarTitle '<tr:shiver.message.map4.elevator_is_comming>'
         @lift
         set 'timer' var(timer) - 1
         Shiver.setProgressBar 1 - (var(timer) / var(maxTimer)); 0;
@@ -268,16 +273,16 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             run 'maps/map4/stage2' '*' []
             jump 'return'
             @display
-            Shiver.setBossbarTitle 'Surivors in lift len(targets)/global(SURVIVORS_COUNT)'
+            Shiver.setBossbarTitle '<#CECECE><tr:shiver.message.map4.survivors_in_elevator:"<white>len(targets)":"<white>global(SURVIVORS_COUNT)">'
             @return pass
         }
         run 'maps/common/obj/new_goal' '*' [
             [];
             [];
-            [0; 'bla bla bla Elevator is here'; 1];
+            [0; '<tr:shiver.message.map4.elevator_is_here>'; 1];
             ['Лифт приехал! Заходим!']
         ]
-        Shiver.setBossbarTitle 'Survivors in lift 0/global(SURVIVORS_COUNT)'
+        Shiver.setBossbarTitle '<#CECECE><tr:shiver.message.map4.survivors_in_elevator:"0":"<white>global(SURVIVORS_COUNT)">'
         Entity.spawn 'liftFloor' 163; 54; -340; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntBdHRhY2hGYWNlOjBiLEludnVsbmVyYWJsZToxYixOb0FJOjFiLE5vR3Jhdml0eToxYixTaWxlbnQ6MWIsaWQ6Im1pbmVjcmFmdDpzaHVsa2VyIn19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpwaWdfc3Bhd25fZWdnIn0='
         Entity.attribute *liftFloor 'generic_scale' 3;
         Entity.spawnItemDisplay 'liftRoot' 163; 54; -340; 0; 0; 'global(EMPTY_ITEMSTACK)'
@@ -290,7 +295,8 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             'LIFT_LEFT_DOOR'; *leftDoor;
             'LIFT_CABINE_RIGHT_DOOR'; *cabineRightDoor;
             'LIFT_CABINE_LEFT_DOOR'; *cabineLeftDoor;
-            'LIFT_CABINE'; *cabine
+            'LIFT_CABINE'; *cabine;
+            'ZOMBIE_TYPES_OBJECTIVE'; ['5'; '14'; '7'; '4'; '13']
         ]
     }
     wait 60

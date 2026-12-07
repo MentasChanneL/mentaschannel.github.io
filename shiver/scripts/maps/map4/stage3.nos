@@ -42,7 +42,7 @@ Shiver.addClickableBlocks 'task' 'global(TEAM_SURVIVORS)' 1; 249.5; 136.5; -386.
     World.sound 'shiver:ambience.lever7' 1; 1; *blockX; *blockY; *blockZ
     run 'maps/common/obj/new_goal' '*' [
         [1; 1; '<tr:shiver.message.map4.roof_call_help>'; 239.5; 136.5; -363.5];
-        [1; '<tr:shiver.message.map4.roof_call_help>y'];
+        [1; '<tr:shiver.message.map4.roof_call_help>'];
         [];
         []
     ]
@@ -111,9 +111,9 @@ run 'maps/common/obj/new_goal' '*' [
 ]
 wait 60
 Shiver.music 'shiver:music.vertigo1' 1; 1;
-World.sound 'shiver:radio.fly1' 4; 1; 240; 135; -364;
+World.sound 'shiver:radio.fly1' 6; 1; 240; 135; -364;
 wait 27
-World.sound 'shiver:radio.fly2' 4; 1; 240; 135; -364;
+World.sound 'shiver:radio.fly2' 6; 1; 240; 135; -364;
 parallel '*' [] {
     wait 20 * 60
     Shiver.ent 'tank' 0; '9' 241.5; 133.5; -368.5; 0; 0;
@@ -139,12 +139,14 @@ Entity.displaySetScale *helicopter 6.4; 6.4; 6.4; 'set'
 Entity.displayRotations *helicopter 90; 0; 0; 'set'
 Entity.displayTeleportDuration *helicopter 1
 
+World.sound 'shiver:ambience.map1heli' 16; 1.1; 239; 133; -396;
+World.sound 'shiver:ambience.map1heli' 16; 1.1; 239; 133; -396;
+
 setGlobal 'MAP4_HELI_SOUND_ACTIVE' 1
 parallel '*' [*helicopter] {
     @heliSound
     if !global(MAP4_HELI_SOUND_ACTIVE) { jump 'heliSoundEnd' }
     Entity.getPos *arg.0 'heliSoundPos'
-    World.sound 'shiver:ambience.map1heli' 16; 1.1; var(heliSoundPos.x); var(heliSoundPos.y); var(heliSoundPos.z);
     wait 100
     jump 'heliSound'
     @heliSoundEnd pass
@@ -269,6 +271,8 @@ jump 'heliGather'
 
 # Все игроки собрались.
 @heliGathered
+World.sound 'shiver:ambience.map1heli' 16; 1.2; 239; 133; -396;
+World.sound 'shiver:ambience.map1heli' 16; 1.2; 239; 133; -396;
 setGlobal 'MAP4_HELI_MARKER_ACTIVE' 0
 Shiver.setBossbarTitle ''
 setVars [

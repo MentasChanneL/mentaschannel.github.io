@@ -86,7 +86,6 @@ Shiver.spawnTrigger 'kvartirs.hint' 'global(TEAM_SURVIVORS)' 0; 177; 42; -369; 1
 
 Shiver.spawnTrigger 'kvartirs.openSpawn1' 'global(TEAM_SURVIVORS)' 0; 164; 47; -374; 157; 49; -377; [] {
     Shiver.addZombieSpawn 'kvartirs.bonus3' 0.5; 1; 175; 47; -366; 0; 0;
-    World.setBlocks 0; 'barrier' 157; 54; -343; 159; 52; -343;
     World.setBlocks 0; 'minecraft:light_gray_stained_glass_pane[east=false,north=true,south=true,waterlogged=false,west=false]' 160; 59; -341; 160; 57; -340;
     run 'maps/common/util/spawn_props' '*' [['trubi.']]
 }
@@ -273,7 +272,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             run 'maps/map4/stage2' '*' []
             jump 'return'
             @display
-            Shiver.setBossbarTitle '<#CECECE><tr:shiver.message.map4.survivors_in_elevator:"<white>len(targets)":"<white>global(SURVIVORS_COUNT)">'
+            Shiver.setBossbarTitle '⋆ <#CECECE><tr:shiver.message.map4.survivors_in_elevator:"<white>len(targets)":"<white>global(SURVIVORS_COUNT)"><white> ⋆'
             @return pass
         }
         run 'maps/common/obj/new_goal' '*' [
@@ -282,7 +281,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
             [0; '<tr:shiver.message.map4.elevator_is_here>'; 1];
             ['Лифт приехал! Заходим!']
         ]
-        Shiver.setBossbarTitle '<#CECECE><tr:shiver.message.map4.survivors_in_elevator:"0":"<white>global(SURVIVORS_COUNT)">'
+        Shiver.setBossbarTitle '⋆ <#CECECE><tr:shiver.message.map4.survivors_in_elevator:"0":"<white>global(SURVIVORS_COUNT)"><white> ⋆'
         Entity.spawn 'liftFloor' 163; 54; -340; 'e2NvbXBvbmVudHM6eyJtaW5lY3JhZnQ6ZW50aXR5X2RhdGEiOntBdHRhY2hGYWNlOjBiLEludnVsbmVyYWJsZToxYixOb0FJOjFiLE5vR3Jhdml0eToxYixTaWxlbnQ6MWIsaWQ6Im1pbmVjcmFmdDpzaHVsa2VyIn19LGNvdW50OjEsaWQ6Im1pbmVjcmFmdDpwaWdfc3Bhd25fZWdnIn0='
         Entity.attribute *liftFloor 'generic_scale' 3;
         Entity.spawnItemDisplay 'liftRoot' 163; 54; -340; 0; 0; 'global(EMPTY_ITEMSTACK)'
@@ -316,7 +315,7 @@ Shiver.spawnTrigger 'kvartirs.elevator_hint' 'global(TEAM_SURVIVORS)' 0; 160; 57
         [158; 54; -344];
         ['0'; '5'; '7'; '11'; '1']
     ]
-    wait 400
+    wait 600
     Shiver.addZombieSpawn 'kvartirs.bonus3' 0; 2; 158.5; 65; -346.5; 0; 0;
 }
 

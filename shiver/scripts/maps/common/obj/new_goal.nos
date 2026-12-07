@@ -32,7 +32,7 @@ if len(arg.1) <= 0 { jump 'text' }
 list.unpack 'arg.1' ['style'; 'text']
 setVars [
     'prefix'; '⋆ <#E0D6BC>';
-    'suffix'; ' ⋆'
+    'suffix'; ' <white>⋆'
 ]
 if var(style) == 1 {
     setVars [

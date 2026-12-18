@@ -107,7 +107,8 @@ Shiver.spawnTrigger 'bar.hint' 'global(TEAM_SURVIVORS)' 0; 207; 45; -338; 224; 4
 
 Shiver.addClickableBlocks 'bar_task' 'global(TEAM_SURVIVORS)' 0; 220.5; 44.5; -342.5; 213.5; 43.5; -344.5; [] {
     String.equals *hand 'item.saw' 'false' 'false' 'isSaw'
-    if !var(isSaw) { jump 'return' }
+    String.startsWith 'isBars' *block 'minecraft:iron_' 'false'
+    if !var(isSaw) || !var(isBars) { jump 'return' }
     if global(BAR_HP_var(blockX)_var(blockY)_var(blockZ)) == -1 { jump 'return' }
     World.sound 'shiver:ambience.grind' 2; 1; *blockX; *blockY; *blockZ;
     Shiver.disableClickableBlocks 'bar_task' 3;
